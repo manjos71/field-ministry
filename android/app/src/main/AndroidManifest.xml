@@ -7,6 +7,9 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
 
+    <!-- A tela é travada em retrato, mas isso não deve restringir a instalação na Play Store. -->
+    <uses-feature android:name="android.hardware.screen.portrait" android:required="false"/>
+
     <application
         android:label="Field Ministry"
         android:name="${applicationName}"
