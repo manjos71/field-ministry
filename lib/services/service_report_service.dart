@@ -115,8 +115,9 @@ class ServiceReportService {
   static Map<String, dynamic> parseNotHomeCSV(String csvContent) {
     final lines =
         csvContent.split('\n').where((l) => l.trim().isNotEmpty).toList();
-    if (lines.isEmpty)
+    if (lines.isEmpty) {
       return {'headers': <String>[], 'rows': <Map<String, String>>[]};
+    }
 
     final headers = _parseCsvRow(lines.first);
     final rows = <Map<String, String>>[];

@@ -6,7 +6,16 @@ data class AndroidAutoCard(
     val subtitle: String,
     val notes: String?,
     val navigationQuery: String,
-)
+    val daysSince: Int?,
+    val stage: String?,
+) {
+    /** Ex.: "49 dias · 2a visita" */
+    val statusLine: String
+        get() = listOfNotNull(
+            daysSince?.let { if (it == 1) "1 dia" else "$it dias" },
+            stage?.takeIf { it.isNotBlank() },
+        ).joinToString(" · ")
+}
 
 object AndroidAutoCardMapper {
     fun fromFlutterResult(res: Any?): List<AndroidAutoCard> {
@@ -16,14 +25,14 @@ object AndroidAutoCardMapper {
             val id = map["id"]?.toString() ?: return@mapNotNull null
             val title = map["title"]?.toString() ?: return@mapNotNull null
             val subtitle = map["subtitle"]?.toString() ?: ""
-            val notes = map["notes"]?.toString()
-            val navigationQuery = map["navigationQuery"]?.toString() ?: subtitle
             AndroidAutoCard(
                 id = id,
                 title = title,
                 subtitle = subtitle,
-                notes = notes,
-                navigationQuery = navigationQuery,
+                notes = map["notes"]?.toString(),
+                navigationQuery = map["navigationQuery"]?.toString() ?: subtitle,
+                daysSince = (map["daysSince"] as? Number)?.toInt(),
+                stage = map["stage"]?.toString(),
             )
         }
     }

@@ -325,7 +325,9 @@ class MonthlyServiceTimeNotifier extends StateNotifier<MonthlyServiceTime> {
           for (final v in a.visits) {
             if (v.parentId == null) continue;
             if (v.status != VisitStatus.returnVisit &&
-                v.status != VisitStatus.bibleStudy) continue;
+                v.status != VisitStatus.bibleStudy) {
+              continue;
+            }
             if (v.date.year != year || v.date.month != month) continue;
             computed[v.date.day] = (computed[v.date.day] ?? 0) + 1;
           }

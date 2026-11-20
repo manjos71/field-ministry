@@ -1,23 +1,44 @@
 package com.manjos71.fieldservice.auto
 
+import android.content.Intent
 import android.net.Uri
 import androidx.car.app.CarContext
 import androidx.car.app.CarToast
-import androidx.car.app.constraints.ConstraintManager
 import androidx.car.app.Screen
+import androidx.car.app.constraints.ConstraintManager
 import androidx.car.app.model.Action
 import androidx.car.app.model.ActionStrip
-import androidx.car.app.model.CarText
+import androidx.car.app.model.CarColor
+import androidx.car.app.model.CarIcon
 import androidx.car.app.model.ItemList
 import androidx.car.app.model.ListTemplate
+import androidx.car.app.model.Pane
+import androidx.car.app.model.PaneTemplate
 import androidx.car.app.model.Row
 import androidx.car.app.model.Template
+import androidx.core.graphics.drawable.IconCompat
+import com.manjos71.fieldservice.R
 import java.net.URLEncoder
 
 enum class PeopleListType {
     INTERESTED,
     BIBLE_STUDY,
 }
+
+/** Abre o app de navegação padrão do carro (Maps/Waze) até o endereço. */
+internal fun navigateTo(carContext: CarContext, item: AndroidAutoCard) {
+    try {
+        val query = URLEncoder.encode(item.navigationQuery, "UTF-8")
+        val intent = Intent(CarContext.ACTION_NAVIGATE)
+            .setData(Uri.parse("geo:0,0?q=$query"))
+        carContext.startCarApp(intent)
+    } catch (_: Throwable) {
+        CarToast.makeText(carContext, "Nenhum app de navegação disponível", CarToast.LENGTH_LONG).show()
+    }
+}
+
+internal fun carIcon(carContext: CarContext, res: Int): CarIcon =
+    CarIcon.Builder(IconCompat.createWithResource(carContext, res)).build()
 
 class PeopleListScreen(
     carContext: CarContext,
@@ -45,18 +66,19 @@ class PeopleListScreen(
             6
         }
 
+        val personIcon = carIcon(carContext, R.drawable.ic_car_person)
         for (item in items.take(limit)) {
-            val rowBuilder = Row.Builder()
+            val row = Row.Builder()
                 .setTitle(item.title)
-                .addText(item.subtitle)
-
-            val notes = item.notes?.trim().orEmpty()
-            if (notes.isNotEmpty()) {
-                rowBuilder.addText(notes)
+                .setImage(personIcon, Row.IMAGE_TYPE_ICON)
+            if (item.statusLine.isNotEmpty()) row.addText(item.statusLine)
+            if (item.subtitle.isNotBlank()) row.addText(item.subtitle)
+            // Toque abre o cartão da pessoa, com o botão Navegar.
+            row.setBrowsable(true)
+            row.setOnClickListener {
+                screenManager.push(PersonCardScreen(carContext, item))
             }
-
-            rowBuilder.setOnClickListener { navigateTo(item) }
-            listBuilder.addItem(rowBuilder.build())
+            listBuilder.addItem(row.build())
         }
 
         val title = when (type) {
@@ -83,17 +105,6 @@ class PeopleListScreen(
         return templateBuilder.build()
     }
 
-    private fun navigateTo(item: AndroidAutoCard) {
-        try {
-            val query = URLEncoder.encode(item.navigationQuery, "UTF-8")
-            val intent = android.content.Intent(CarContext.ACTION_NAVIGATE)
-                .setData(Uri.parse("geo:0,0?q=$query"))
-            carContext.startCarApp(intent)
-        } catch (_: Throwable) {
-            CarToast.makeText(carContext, "Nenhum app de navegação disponível", CarToast.LENGTH_LONG).show()
-        }
-    }
-
     private fun load() {
         isLoading = true
         items = emptyList()
@@ -113,51 +124,50 @@ class PeopleListScreen(
     }
 }
 
-class DetailsScreen(
+/** Cartão da pessoa (equivalente ao card da aba Cards) com botão Navegar. */
+class PersonCardScreen(
     carContext: CarContext,
     private val item: AndroidAutoCard,
 ) : Screen(carContext) {
 
     override fun onGetTemplate(): Template {
-        val navAction = Action.Builder()
-            .setTitle("Navegar")
-            .setOnClickListener {
-                val query = URLEncoder.encode(item.navigationQuery, "UTF-8")
-                val uri = Uri.parse("geo:0,0?q=$query")
-                val intent = android.content.Intent(androidx.car.app.CarContext.ACTION_NAVIGATE)
-                    .setData(uri)
-                carContext.startCarApp(intent)
-            }
-            .build()
+        val pane = Pane.Builder()
 
-        val actionStrip = ActionStrip.Builder()
-            .addAction(navAction)
-            .build()
-
-        val listBuilder = ItemList.Builder()
-
-        val notes = item.notes?.trim().orEmpty()
-        if (notes.isNotEmpty()) {
-            listBuilder.addItem(
+        if (item.statusLine.isNotEmpty()) {
+            pane.addRow(
                 Row.Builder()
-                    .setTitle("Notas")
-                    .addText(CarText.Builder(notes).build())
+                    .setTitle(item.statusLine)
+                    .setImage(carIcon(carContext, R.drawable.ic_car_person), Row.IMAGE_TYPE_ICON)
                     .build()
             )
         }
 
-        listBuilder.addItem(
+        pane.addRow(
             Row.Builder()
-                .setTitle("Endereço")
-                .addText(item.navigationQuery)
+                .setTitle(item.subtitle.ifBlank { item.navigationQuery })
+                .setImage(carIcon(carContext, R.drawable.ic_car_place), Row.IMAGE_TYPE_ICON)
                 .build()
         )
 
-        return ListTemplate.Builder()
+        val notes = item.notes?.trim().orEmpty()
+        if (notes.isNotEmpty()) {
+            pane.addRow(Row.Builder().setTitle("Notas").addText(notes).build())
+        }
+
+        val navigate = Action.Builder()
+            .setTitle("Navegar")
+            .setIcon(carIcon(carContext, R.drawable.ic_car_navigate))
+            .setBackgroundColor(CarColor.PRIMARY)
+            .setOnClickListener { navigateTo(carContext, item) }
+            .apply {
+                if (carContext.carAppApiLevel >= 4) setFlags(Action.FLAG_PRIMARY)
+            }
+            .build()
+        pane.addAction(navigate)
+
+        return PaneTemplate.Builder(pane.build())
             .setTitle(item.title)
             .setHeaderAction(Action.BACK)
-            .setSingleList(listBuilder.build())
-            .setActionStrip(actionStrip)
             .build()
     }
 }

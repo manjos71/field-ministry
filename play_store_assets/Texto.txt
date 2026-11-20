@@ -1,0 +1,14 @@
+Breve descrição
+
+Assistente pessoal para o ministério de campo, territórios e relatórios.
+
+Descrição completa
+
+O Field Ministry é um aplicativo simples, intuitivo e completo desenvolvido para auxiliar evangelizadores e voluntários no gerenciamento do seu serviço de campo e ministério pessoal.
+
+Principais recursos:
+• Gestão de Territórios: Registre territórios, ruas e endereços de forma organizada.
+• Registro de Visitas e Revisitas: Mantenha o histórico atualizado de conversas, moradores interessados e estudos bíblicos com cards interativos.
+• Relatório Mensal e Cronômetro: Acompanhe suas horas de serviço, revisitas, estudos e envie facilmente seu relatório mensal.
+• Integração com Android Auto: Consulte seus endereços e interessados diretamente no painel do veículo com suporte ao GPS.
+• Backup e Privacidade: Seus dados pertencem exclusivamente a você e ficam armazenados localmente no seu aparelho, com opção de cópia de segurança no seu Google Drive pessoal.

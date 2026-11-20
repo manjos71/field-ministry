@@ -89,9 +89,24 @@ List<Map<String, dynamic>> _collectPeopleCards({
           neighborhood: t.neighborhood,
         );
 
+        // Mesmo cálculo da aba Cards: revisitas concluídas após a visita-âncora
+        var completed = 0;
+        for (int i = anchorIndex + 1; i < sortedVisits.length; i++) {
+          final v = sortedVisits[i];
+          final had = v.hadInteraction ??
+              (v.status != VisitStatus.unvisited && !_isNonInteractionStatus(v.status));
+          if (had) completed++;
+        }
+        final stage = completed <= 0
+            ? '1a visita'
+            : (completed == 1 ? '2a visita' : 'Concluída');
+        final days = DateTime.now().difference(last.date).inDays;
+
         items.add(
           _AndroidAutoItem(
             sortDate: anchor.date,
+            daysSince: days,
+            stage: mode == _AndroidAutoMode.bibleStudy ? 'Estudo' : stage,
             id: '${t.id}:${s.id}:${a.id}:${anchor.id}',
             title: displayName,
             subtitle: navigationQuery,
@@ -112,6 +127,8 @@ List<Map<String, dynamic>> _collectPeopleCards({
             'subtitle': e.subtitle,
             'notes': e.notes,
             'navigationQuery': e.navigationQuery,
+            'daysSince': e.daysSince,
+            'stage': e.stage,
           })
       .toList();
 }
@@ -161,6 +178,8 @@ String _composeNavigationQuery({
 
 class _AndroidAutoItem {
   final DateTime sortDate;
+  final int daysSince;
+  final String stage;
   final String id;
   final String title;
   final String subtitle;
@@ -169,6 +188,8 @@ class _AndroidAutoItem {
 
   _AndroidAutoItem({
     required this.sortDate,
+    required this.daysSince,
+    required this.stage,
     required this.id,
     required this.title,
     required this.subtitle,

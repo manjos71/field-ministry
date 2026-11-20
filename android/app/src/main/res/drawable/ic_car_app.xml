@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ícone usado pelo Android Auto: a imagem fica dentro da área segura da máscara circular. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="#FFFFFFFF" />
+        </shape>
+    </item>
+    <item>
+        <inset android:inset="16%">
+            <bitmap android:src="@drawable/ic_launcher_foreground_image" android:gravity="fill" />
+        </inset>
+    </item>
+</layer-list>

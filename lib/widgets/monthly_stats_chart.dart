@@ -175,7 +175,7 @@ class MonthlyStatsChart extends ConsumerWidget {
     final chartMaxY = maxYBase > 0 ? maxYBase * 1.1 : 10.0;
 
     final leftInterval = chartMaxY >= 2 ? 2.0 : 1.0;
-    final rightInterval = 1.0;
+    const rightInterval = 1.0;
 
     return LineChart(
       LineChartData(

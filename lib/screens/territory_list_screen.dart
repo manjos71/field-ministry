@@ -80,8 +80,8 @@ class _TerritoryListScreenState extends ConsumerState<TerritoryListScreen> {
                 _isAscending = !_isAscending;
               });
             },
-            child: Icon(_isAscending ? Icons.arrow_downward : Icons.arrow_upward),
             tooltip: l10n.sort,
+            child: Icon(_isAscending ? Icons.arrow_downward : Icons.arrow_upward),
           ),
         ],
       ),

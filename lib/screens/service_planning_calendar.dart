@@ -49,12 +49,12 @@ class _ServicePlanningCalendarState
     final l10n = AppLocalizations.of(context);
     final plan = ref.watch(monthlyPlanProvider);
     final profile = ref.watch(publisherProfileProvider);
-    final _selectedMonth = ref.watch(selectedCalendarMonthProvider);
+    final selectedMonth = ref.watch(selectedCalendarMonthProvider);
 
     final daysInMonth =
-        DateTime(_selectedMonth.year, _selectedMonth.month + 1, 0).day;
+        DateTime(selectedMonth.year, selectedMonth.month + 1, 0).day;
     final firstDayOfMonth =
-        DateTime(_selectedMonth.year, _selectedMonth.month, 1);
+        DateTime(selectedMonth.year, selectedMonth.month, 1);
     final firstWeekday = firstDayOfMonth.weekday; // 1 = Monday, 7 = Sunday
 
     // Adjust for Sunday start (0) instead of Monday start (1)
@@ -74,20 +74,20 @@ class _ServicePlanningCalendarState
                   icon: const Icon(Icons.chevron_left),
                   onPressed: () {
                     _changeMonth(DateTime(
-                        _selectedMonth.year, _selectedMonth.month - 1));
+                        selectedMonth.year, selectedMonth.month - 1));
                   },
                 ),
                 Column(
                   children: [
                     Text(
-                      l10n.getMonthName(_selectedMonth.month),
+                      l10n.getMonthName(selectedMonth.month),
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     Text(
-                      '${_selectedMonth.year}',
+                      '${selectedMonth.year}',
                       style: const TextStyle(
                         fontSize: 12,
                         color: Colors.grey,
@@ -99,7 +99,7 @@ class _ServicePlanningCalendarState
                   icon: const Icon(Icons.chevron_right),
                   onPressed: () {
                     _changeMonth(DateTime(
-                        _selectedMonth.year, _selectedMonth.month + 1));
+                        selectedMonth.year, selectedMonth.month + 1));
                   },
                 ),
               ],

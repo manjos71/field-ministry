@@ -50,7 +50,7 @@
         <service
             android:name="com.manjos71.fieldservice.auto.FieldMinistryCarAppService"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher"
+            android:icon="@drawable/ic_car_app"
             android:label="Field Ministry">
             <intent-filter>
                 <action android:name="androidx.car.app.CarAppService" />

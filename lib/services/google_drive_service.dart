@@ -103,8 +103,9 @@ class GoogleDriveService implements BackupService {
   @override
   Future<void> uploadBackup(String jsonData, String fileName) async {
     if (_driveApi == null) await signIn();
-    if (_driveApi == null)
+    if (_driveApi == null) {
       throw Exception('Drive API não inicializada. Faça login.');
+    }
 
     try {
       final bytes = utf8.encode(jsonData);
@@ -137,8 +138,9 @@ class GoogleDriveService implements BackupService {
   @override
   Future<String?> downloadBackup(String fileName) async {
     if (_driveApi == null) await signIn();
-    if (_driveApi == null)
+    if (_driveApi == null) {
       throw Exception('Drive API não inicializada. Faça login.');
+    }
 
     try {
       final fileList = await _driveApi!.files.list(
