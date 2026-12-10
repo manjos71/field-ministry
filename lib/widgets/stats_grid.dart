@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../config/app_localizations.dart';
+import '../design/glass.dart';
+import '../design/tokens.dart';
 
 /// Card de estatística reutilizável
 class StatCard extends StatelessWidget {
@@ -18,39 +20,50 @@ class StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      elevation: 2,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, size: 24, color: color),
-              const SizedBox(height: 4),
-              Text(
-                value,
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
+    final text = Theme.of(context).textTheme;
+    return GlassCard(
+      radius: Radii.lg,
+      padding: const EdgeInsets.all(Gaps.sm),
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: ShapeDecoration(
+              color: color.withValues(alpha: 0.16),
+              shape: RoundedSuperellipseBorder(
+                borderRadius: BorderRadius.circular(Radii.inner(Radii.lg, Gaps.sm)),
               ),
-              const SizedBox(height: 2),
-              Text(
-                title,
-                style: Theme.of(context)
-                    .textTheme
-                    .bodySmall
-                    ?.copyWith(fontSize: 11),
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
+            ),
+            child: Icon(icon, size: 22, color: color),
           ),
-        ),
+          const SizedBox(width: Gaps.sm),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    value,
+                    style: text.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      fontFeatures: tabularFigures,
+                    ),
+                  ),
+                ),
+                Text(
+                  title,
+                  style: text.bodySmall,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -76,33 +89,34 @@ class StatsGrid extends StatelessWidget {
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       crossAxisCount: 2,
-      crossAxisSpacing: 12,
-      mainAxisSpacing: 12,
-      childAspectRatio: 1.35,
+      crossAxisSpacing: Gaps.sm,
+      mainAxisSpacing: Gaps.sm,
+      childAspectRatio: 2.3,
+      padding: EdgeInsets.zero,
       children: [
         StatCard(
-          icon: Icons.map,
+          icon: Icons.map_rounded,
           title: l10n.territoriesCount,
           value: territoriesCount.toString(),
-          color: Colors.blue,
+          color: const Color(0xFF0A84FF),
         ),
         StatCard(
-          icon: Icons.star,
+          icon: Icons.star_rounded,
           title: l10n.interestedCount,
           value: interestedCount.toString(),
-          color: Colors.amber,
+          color: const Color(0xFFFF9F0A),
         ),
         StatCard(
-          icon: Icons.history,
+          icon: Icons.history_rounded,
           title: l10n.visitsCount,
           value: visitsCount.toString(),
-          color: Colors.green,
+          color: const Color(0xFF34C759),
         ),
         StatCard(
-          icon: Icons.calendar_today,
+          icon: Icons.today_rounded,
           title: l10n.today,
           value: DateTime.now().day.toString(),
-          color: Colors.purple,
+          color: const Color(0xFFAF52DE),
         ),
       ],
     );

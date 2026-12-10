@@ -1,6 +1,9 @@
+import '../design/glass.dart';
+import '../design/tokens.dart';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
@@ -113,7 +116,7 @@ class _HomeTabState extends ConsumerState<HomeTab> {
   }
 
   void _showImageOptions(BuildContext context, AppLocalizations l10n) {
-    showModalBottomSheet(
+    showGlassSheet(
       context: context,
       builder: (context) => SafeArea(
         child: Column(
@@ -181,113 +184,120 @@ class _HomeTabState extends ConsumerState<HomeTab> {
     // Usar a cor selecionada diretamente para evitar que o tema escuro a ofusque
     final selectedColor = ref.watch(themeColorProvider);
 
+    final text = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    final locale = Localizations.localeOf(context).toString();
+    final today = DateFormat(
+            "EEEE, d 'de' MMMM", locale.startsWith('pt') ? 'pt_BR' : null)
+        .format(DateTime.now());
+    final todayLabel = locale.startsWith('pt')
+        ? today[0].toUpperCase() + today.substring(1)
+        : DateFormat.MMMMEEEEd(locale).format(DateTime.now());
+
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.appName),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Welcome Card (tappable to open profile sheet)
-            Builder(
-              builder: (context) {
-                final isDark = Theme.of(context).brightness == Brightness.dark;
-                return InkWell(
-                  borderRadius: BorderRadius.circular(12),
-                  onTap: () => _showProfileSheet(context),
-                  child: Card(
-                    color: selectedColor.withOpacity(isDark ? 0.5 : 1.0),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      side: isDark
-                          ? BorderSide(color: selectedColor, width: 1.5)
-                          : BorderSide.none,
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Row(
+      body: SafeArea(
+        bottom: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(
+              Gaps.screen, Gaps.md, Gaps.screen, Gaps.tabBarClearance),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Cabeçalho com título grande (toque abre o perfil)
+              Pressable(
+                onTap: () => _showProfileSheet(context),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          InkWell(
-                            onTap: () {
-                              if (_userImagePath != null && !kIsWeb) {
-                                _showFullScreenImage(context);
-                              }
-                            },
-                            onLongPress: () {
-                              if (kIsWeb) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                      content: Text(l10n.photoEditUnavailable)),
-                                );
-                                return;
-                              }
-                              _showImageOptions(context, l10n);
-                            },
-                            borderRadius: BorderRadius.circular(40),
-                            child: CircleAvatar(
-                              radius: 32,
-                              backgroundColor: Colors.white,
-                              backgroundImage: _userImagePath != null
-                                  ? (kIsWeb
-                                      ? NetworkImage(_userImagePath!)
-                                      : FileImage(File(_userImagePath!))
-                                          as ImageProvider)
-                                  : null,
-                              child: _userImagePath == null
-                                  ? const Icon(Icons.add_a_photo,
-                                      size: 28, color: Colors.grey)
-                                  : null,
+                          Text(
+                            todayLabel,
+                            style: text.labelMedium?.copyWith(
+                              color: cs.onSurfaceVariant,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  '${AppLocalizations.of(context).welcome}, $_userName',
-                                  style: const TextStyle(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                                Text(
-                                  AppLocalizations.of(context)
-                                      .goodWorkInMinistry,
-                                  style: const TextStyle(
-                                      color: Colors.white70, fontSize: 12),
-                                ),
-                              ],
-                            ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${l10n.welcome}, $_userName',
+                            style: text.headlineLarge?.copyWith(fontWeight: FontWeight.w700),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                          const Icon(Icons.chevron_right,
-                              color: Colors.white54),
+                          const SizedBox(height: 2),
+                          Text(l10n.goodWorkInMinistry, style: text.bodyMedium),
                         ],
                       ),
                     ),
-                  ),
-                );
-              },
-            ),
-            // Monthly Time Display with Progress Indicator
-            const SizedBox(height: 8),
-            const _MonthlyTimeDisplay(),
-
-            // Calendário de Planejamento
-            const SizedBox(height: 16),
-            Text(
-              l10n.monthlyPlanning,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
+                    const SizedBox(width: Gaps.md),
+                    GestureDetector(
+                      onTap: () {
+                        if (_userImagePath != null && !kIsWeb) {
+                          _showFullScreenImage(context);
+                        } else {
+                          _showProfileSheet(context);
+                        }
+                      },
+                      onLongPress: () {
+                        if (kIsWeb) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(l10n.photoEditUnavailable)),
+                          );
+                          return;
+                        }
+                        _showImageOptions(context, l10n);
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.all(3),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              selectedColor,
+                              selectedColor.withValues(alpha: 0.35)
+                            ],
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: selectedColor.withValues(alpha: 0.35),
+                              blurRadius: 18,
+                              offset: const Offset(0, 6),
+                            ),
+                          ],
+                        ),
+                        child: CircleAvatar(
+                          radius: 30,
+                          backgroundColor: cs.surface,
+                          backgroundImage: _userImagePath != null
+                              ? (kIsWeb
+                                  ? NetworkImage(_userImagePath!)
+                                  : FileImage(File(_userImagePath!))
+                                      as ImageProvider)
+                              : null,
+                          child: _userImagePath == null
+                              ? Icon(Icons.add_a_photo_outlined,
+                                  size: 24, color: cs.onSurfaceVariant)
+                              : null,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: 8),
-            const ServicePlanningCalendar(),
-          ],
+              const SizedBox(height: Gaps.xl),
+              // Monthly Time Display with Progress Indicator
+              const SizedBox(height: 8),
+              const _MonthlyTimeDisplay(),
+
+              // Calendário de Planejamento
+              SectionHeader(l10n.monthlyPlanning),
+              const ServicePlanningCalendar(),
+            ],
+          ),
         ),
       ),
     );
@@ -295,7 +305,7 @@ class _HomeTabState extends ConsumerState<HomeTab> {
 
   void _showProfileSheet(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    showModalBottomSheet(
+    showGlassSheet(
       context: context,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
@@ -314,7 +324,7 @@ class _HomeTabState extends ConsumerState<HomeTab> {
   void _showEditNameDialog(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     _nameController.text = _userName;
-    showDialog(
+    showGlassDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(l10n.yourName),
@@ -344,6 +354,96 @@ class _HomeTabState extends ConsumerState<HomeTab> {
 
 // ── Monthly Time Display ──────────────────────────────────────────────────────
 
+/// Anel de progresso animado com mola.
+class _ProgressRing extends StatelessWidget {
+  const _ProgressRing({required this.progress, required this.color});
+
+  final double? progress;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    const size = 84.0;
+    return SizedBox(
+      width: size,
+      height: size,
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: progress ?? 0),
+        duration: Motion.slow,
+        curve: Motion.springGentle,
+        builder: (context, v, _) => Stack(
+          fit: StackFit.expand,
+          children: [
+            CircularProgressIndicator(
+              value: progress == null ? 0 : v,
+              strokeWidth: 9,
+              strokeCap: StrokeCap.round,
+              color: color,
+              backgroundColor: cs.onSurface.withValues(alpha: 0.08),
+            ),
+            Center(
+              child: progress == null
+                  ? Icon(Icons.timer_outlined, color: color, size: 30)
+                  : Text(
+                      '${(v * 100).round()}%',
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            fontFeatures: tabularFigures,
+                            fontWeight: FontWeight.w700,
+                          ),
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Bloco pequeno do grid bento.
+class _BentoTile extends StatelessWidget {
+  const _BentoTile({
+    required this.icon,
+    required this.value,
+    required this.label,
+    this.onTap,
+  });
+
+  final Widget icon;
+  final String value;
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return GlassCard(
+      radius: Radii.lg,
+      padding: const EdgeInsets.fromLTRB(Gaps.md, Gaps.sm, Gaps.sm, Gaps.sm),
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          icon,
+          const SizedBox(height: Gaps.xs),
+          Text(
+            value,
+            style: text.headlineSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+              fontFeatures: tabularFigures,
+            ),
+          ),
+          Text(label,
+              style: text.labelSmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis),
+        ],
+      ),
+    );
+  }
+}
+
 class _MonthlyTimeDisplay extends ConsumerStatefulWidget {
   const _MonthlyTimeDisplay();
 
@@ -360,15 +460,17 @@ class _MonthlyTimeDisplayState extends ConsumerState<_MonthlyTimeDisplay> {
   void initState() {
     super.initState();
     final selected = ref.read(selectedCalendarMonthProvider);
-    print('🔵 _MonthlyTimeDisplay.initState: mês selecionado = ${selected.month}/${selected.year}');
+    print(
+        '🔵 _MonthlyTimeDisplay.initState: mês selecionado = ${selected.month}/${selected.year}');
     _loadedMonth = selected;
     _loadForMonth(selected);
-    
+
     // 🔧 CORREÇÃO: Mover listener do build() para initState()
     // Isso garante que dispare corretamente quando o mês muda
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.listen<DateTime>(selectedCalendarMonthProvider, (prev, next) {
-        print('🟠 Listener disparou! Antes: ${prev?.month}/${prev?.year}, Depois: ${next.month}/${next.year}');
+        print(
+            '🟠 Listener disparou! Antes: ${prev?.month}/${prev?.year}, Depois: ${next.month}/${next.year}');
         if (prev?.year != next.year || prev?.month != next.month) {
           print('📍 Mudança de mês detectada! Carregando novo mês...');
           if (mounted) {
@@ -416,7 +518,8 @@ class _MonthlyTimeDisplayState extends ConsumerState<_MonthlyTimeDisplay> {
         providerData.month == selected.month) {
       data = providerData;
     } else {
-      data = _data ?? MonthlyServiceTime(year: selected.year, month: selected.month);
+      data = _data ??
+          MonthlyServiceTime(year: selected.year, month: selected.month);
     }
 
     final profile = ref.watch(publisherProfileProvider);
@@ -426,299 +529,273 @@ class _MonthlyTimeDisplayState extends ConsumerState<_MonthlyTimeDisplay> {
         selected.year == now.year && selected.month == now.month;
     final bool hasTarget = isCurrentMonth && profile.effectiveTargetHours > 0;
     final bool isOnTrack = progressStatus.isOnTrack;
-    final Color statusColor = !hasTarget
-        ? colorScheme.secondary
-        : (isOnTrack ? Colors.blue : Colors.amber.shade700);
     final String statusEmoji = !hasTarget ? '' : (isOnTrack ? '😊' : '😟');
 
-    return InkWell(
-      borderRadius: BorderRadius.circular(12),
-      onTap: () async {
-        final h = data.totalMinutes ~/ 60;
-        final m = data.totalMinutes % 60;
-        final timeController = TextEditingController(
-          text: data.totalMinutes > 0
-              ? '${h.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}'
-              : '',
-        );
-        final revisitController = TextEditingController(
-          text: data.revisitCount > 0 ? '${data.revisitCount}' : '',
-        );
-        final studyController = TextEditingController(
-          text: data.bibleStudyCount > 0 ? '${data.bibleStudyCount}' : '',
-        );
+    Future<void> editStats() async {
+      final h = data.totalMinutes ~/ 60;
+      final m = data.totalMinutes % 60;
+      final timeController = TextEditingController(
+        text: data.totalMinutes > 0
+            ? '${h.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}'
+            : '',
+      );
+      final revisitController = TextEditingController(
+        text: data.revisitCount > 0 ? '${data.revisitCount}' : '',
+      );
+      final studyController = TextEditingController(
+        text: data.bibleStudyCount > 0 ? '${data.bibleStudyCount}' : '',
+      );
 
-        await showDialog<void>(
-          context: context,
-          builder: (ctx) => AlertDialog(
-            title: Text(
-              l10n.monthlyTimeTitle(
-                l10n.getMonthName(selected.month),
-                selected.year,
-              ),
+      await showGlassDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(
+            l10n.monthlyTimeTitle(
+              l10n.getMonthName(selected.month),
+              selected.year,
             ),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: timeController,
-                  keyboardType: TextInputType.datetime,
-                  autofocus: true,
-                  decoration: InputDecoration(
-                    labelText: l10n.hoursAndMinutes,
-                    hintText: l10n.exampleTime,
-                    suffixText: l10n.timeFormatHhMm,
-                    border: const OutlineInputBorder(),
-                    prefixIcon: const Icon(Icons.timer),
-                  ),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: timeController,
+                keyboardType: TextInputType.datetime,
+                autofocus: true,
+                decoration: InputDecoration(
+                  labelText: l10n.hoursAndMinutes,
+                  hintText: l10n.exampleTime,
+                  suffixText: l10n.timeFormatHhMm,
+                  border: const OutlineInputBorder(),
+                  prefixIcon: const Icon(Icons.timer),
                 ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: revisitController,
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(
-                    labelText: l10n.revisits,
-                    hintText: l10n.exampleNumber,
-                    border: const OutlineInputBorder(),
-                    prefixIcon: const Icon(Icons.loop),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: studyController,
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(
-                    labelText: l10n.bibleStudies,
-                    hintText: l10n.exampleNumber,
-                    border: const OutlineInputBorder(),
-                    prefixIcon: const Icon(Icons.menu_book),
-                  ),
-                ),
-              ],
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: Text(l10n.cancel),
               ),
-              FilledButton(
-                onPressed: () async {
-                  final text = timeController.text
-                      .trim()
-                      .replaceAll(',', ':')
-                      .replaceAll('.', ':');
-                  int? totalMinutes;
-                  if (text.contains(':')) {
-                    final parts = text.split(':');
-                    final hh = int.tryParse(parts[0]) ?? 0;
-                    final mm = parts.length > 1
-                        ? (int.tryParse(parts[1]) ?? 0)
-                        : 0;
-                    totalMinutes = hh * 60 + mm;
-                  } else if (text.isNotEmpty) {
-                    final hours = double.tryParse(text);
-                    if (hours != null) totalMinutes = (hours * 60).round();
-                  }
-                  final revisits =
-                      int.tryParse(revisitController.text.trim());
-                  final studies =
-                      int.tryParse(studyController.text.trim());
-                  Navigator.pop(ctx);
-                  // Garante que o provider está no mês correto antes de salvar
-                  await ref
-                      .read(monthlyServiceTimeProvider.notifier)
-                      .loadMonth(selected.year, selected.month);
-                  await ref
-                      .read(monthlyServiceTimeProvider.notifier)
-                      .updateManualStats(
-                        minutes: totalMinutes,
-                        revisits: revisits,
-                        bibleStudies: studies,
-                      );
-                },
-                child: Text(l10n.save),
+              const SizedBox(height: 12),
+              TextField(
+                controller: revisitController,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(
+                  labelText: l10n.revisits,
+                  hintText: l10n.exampleNumber,
+                  border: const OutlineInputBorder(),
+                  prefixIcon: const Icon(Icons.loop),
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: studyController,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(
+                  labelText: l10n.bibleStudies,
+                  hintText: l10n.exampleNumber,
+                  border: const OutlineInputBorder(),
+                  prefixIcon: const Icon(Icons.menu_book),
+                ),
               ),
             ],
           ),
-        );
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-        decoration: BoxDecoration(
-          color: statusColor.withOpacity(0.1),
-          borderRadius: BorderRadius.circular(12),
-          border: hasTarget
-              ? Border.all(color: statusColor.withOpacity(0.3))
-              : null,
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (hasTarget && statusEmoji.isNotEmpty) ...[
-              Text(statusEmoji, style: const TextStyle(fontSize: 28)),
-              const SizedBox(width: 12),
-            ],
-            Icon(Icons.timer, color: statusColor, size: 24),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-  children: [
-    Expanded(
-      child: Wrap(
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          Text(
-            l10n.monthlyTime,
-            style: TextStyle(
-              fontSize: 12,
-              color: colorScheme.onSurfaceVariant,
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(l10n.cancel),
             ),
-            overflow: TextOverflow.ellipsis,
-          ),
-          const SizedBox(width: 6),
-          Text(
-            '${l10n.getMonthName(selected.month).substring(0, 3)} ${selected.year}',
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: colorScheme.secondary,
-            ),
-          ),
-        ],
-      ),
-    ),
-    if (hasTarget) ...[
-      const SizedBox(width: 8),
-      Container(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-// ...
-                          decoration: BoxDecoration(
-                            color: statusColor.withOpacity(0.2),
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: Text(
-                            isOnTrack ? l10n.onTrack : l10n.behind,
-                            style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
-                              color: statusColor,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  Wrap(
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    runSpacing: 4,
-                    children: [
-                      Text(
-                        data.formattedTime,
-                        style: TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                          fontFamily: 'monospace',
-                          color: statusColor,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Icon(Icons.edit,
-                          size: 14, color: colorScheme.onSurfaceVariant),
-                      if (data.revisitCount > 0) ...[
-                        const SizedBox(width: 12),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: Colors.orange.shade50,
-                            borderRadius: BorderRadius.circular(12),
-                            border:
-                                Border.all(color: Colors.orange.shade200),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(Icons.loop,
-                                  size: 12, color: Colors.orange),
-                              const SizedBox(width: 4),
-                              Text(
-                                '${data.revisitCount}',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.orange.shade800,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                      if (data.bibleStudyCount > 0) ...[
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFF3E5F5),
-                            borderRadius: BorderRadius.circular(12),
-                            border:
-                                Border.all(color: const Color(0xFFCE93D8)),
-                          ),
-                          child: Row(
-                            children: [
-                              const Text('📖',
-                                  style: TextStyle(fontSize: 11)),
-                              const SizedBox(width: 4),
-                              Text(
-                                '${data.bibleStudyCount}',
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  color: Color(0xFF6A1B9A),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                  if (hasTarget) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      '${l10n.target}: ${profile.effectiveTargetHours}h • ${l10n.expected}: ${progressStatus.expectedHours.toStringAsFixed(1)}h',
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 10,
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            IconButton(
-              visualDensity: VisualDensity.compact,
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-              icon: Icon(Icons.history, color: statusColor),
-              tooltip: 'Histórico',
-              onPressed: () {
-                Navigator.of(context).push(MaterialPageRoute(
-                  builder: (_) => MonthlyHistoryScreen(
-                    year: selected.year,
-                    month: selected.month,
-                  ),
-                ));
+            FilledButton(
+              onPressed: () async {
+                final text = timeController.text
+                    .trim()
+                    .replaceAll(',', ':')
+                    .replaceAll('.', ':');
+                int? totalMinutes;
+                if (text.contains(':')) {
+                  final parts = text.split(':');
+                  final hh = int.tryParse(parts[0]) ?? 0;
+                  final mm =
+                      parts.length > 1 ? (int.tryParse(parts[1]) ?? 0) : 0;
+                  totalMinutes = hh * 60 + mm;
+                } else if (text.isNotEmpty) {
+                  final hours = double.tryParse(text);
+                  if (hours != null) totalMinutes = (hours * 60).round();
+                }
+                final revisits = int.tryParse(revisitController.text.trim());
+                final studies = int.tryParse(studyController.text.trim());
+                Navigator.pop(ctx);
+                // Garante que o provider está no mês correto antes de salvar
+                await ref
+                    .read(monthlyServiceTimeProvider.notifier)
+                    .loadMonth(selected.year, selected.month);
+                await ref
+                    .read(monthlyServiceTimeProvider.notifier)
+                    .updateManualStats(
+                      minutes: totalMinutes,
+                      revisits: revisits,
+                      bibleStudies: studies,
+                    );
               },
+              child: Text(l10n.save),
             ),
           ],
         ),
-      ),
+      );
+    }
+
+    final cs = colorScheme;
+    final text = Theme.of(context).textTheme;
+    const onTrackColor = Color(0xFF34C759);
+    const behindColor = Color(0xFFFF9F0A);
+    final accent =
+        !hasTarget ? cs.primary : (isOnTrack ? onTrackColor : behindColor);
+    final target = profile.effectiveTargetHours.toDouble();
+    final doneHours = data.totalMinutes / 60.0;
+    final double? progress =
+        target > 0 ? (doneHours / target).clamp(0.0, 1.0).toDouble() : null;
+    final monthLabel =
+        '${l10n.getMonthName(selected.month).substring(0, 3)} ${selected.year}';
+
+    void openHistory() {
+      Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => MonthlyHistoryScreen(
+          year: selected.year,
+          month: selected.month,
+        ),
+      ));
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Cartão principal (bento grande)
+        GlassCard(
+          tint: hasTarget ? accent : null,
+          padding:
+              const EdgeInsets.fromLTRB(Gaps.lg, Gaps.md, Gaps.md, Gaps.lg),
+          onTap: editStats,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.monthlyTime,
+                      style:
+                          text.titleSmall?.copyWith(color: cs.onSurfaceVariant),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  if (hasTarget) ...[
+                    StatusPill(
+                      label: isOnTrack ? l10n.onTrack : l10n.behind,
+                      color: accent,
+                      icon: Text(statusEmoji,
+                          style: const TextStyle(fontSize: 11)),
+                    ),
+                    const SizedBox(width: Gaps.xs),
+                  ],
+                  StatusPill(label: monthLabel, color: cs.primary),
+                ],
+              ),
+              const SizedBox(height: Gaps.md),
+              Row(
+                children: [
+                  _ProgressRing(progress: progress, color: accent),
+                  const SizedBox(width: Gaps.lg),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.baseline,
+                            textBaseline: TextBaseline.alphabetic,
+                            children: [
+                              AnimatedSwitcher(
+                                duration: Motion.medium,
+                                switchInCurve: Motion.spring,
+                                transitionBuilder: (c, a) => FadeTransition(
+                                  opacity: a,
+                                  child: SlideTransition(
+                                    position: Tween(
+                                      begin: const Offset(0, 0.25),
+                                      end: Offset.zero,
+                                    ).animate(a),
+                                    child: c,
+                                  ),
+                                ),
+                                child: Text(
+                                  data.formattedTime,
+                                  key: ValueKey(data.formattedTime),
+                                  style: text.displayMedium?.copyWith(
+                                    fontFeatures: tabularFigures,
+                                    color: cs.onSurface,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Icon(Icons.edit_rounded,
+                                  size: 16, color: cs.onSurfaceVariant),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          hasTarget
+                              ? '${l10n.target}: ${profile.effectiveTargetHours}h  ·  ${l10n.expected}: ${progressStatus.expectedHours.toStringAsFixed(1)}h'
+                              : (target > 0
+                                  ? '${l10n.target}: ${profile.effectiveTargetHours}h'
+                                  : monthLabel),
+                          style: text.bodySmall,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: Gaps.sm),
+        // Blocos menores (bento)
+        Row(
+          children: [
+            Expanded(
+              child: _BentoTile(
+                icon: const Icon(Icons.loop_rounded,
+                    color: Color(0xFFFF9F0A), size: 20),
+                value: '${data.revisitCount}',
+                label: l10n.revisits,
+                onTap: editStats,
+              ),
+            ),
+            const SizedBox(width: Gaps.sm),
+            Expanded(
+              child: _BentoTile(
+                icon: const Icon(Icons.menu_book_rounded,
+                    color: Color(0xFFAF52DE), size: 20),
+                value: '${data.bibleStudyCount}',
+                label: l10n.bibleStudies,
+                onTap: editStats,
+              ),
+            ),
+            const SizedBox(width: Gaps.sm),
+            Expanded(
+              child: _BentoTile(
+                icon: Icon(Icons.history_rounded, color: cs.primary, size: 20),
+                value: hasTarget
+                    ? '${progressStatus.remainingHours.toStringAsFixed(progressStatus.remainingHours % 1 == 0 ? 0 : 1)}h'
+                    : '—',
+                label:
+                    hasTarget ? l10n.historyRemainingLabel : l10n.historyLabel,
+                onTap: openHistory,
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -974,7 +1051,7 @@ class _ProfileBottomSheetState extends ConsumerState<_ProfileBottomSheet> {
     PublisherProfileNotifier notifier,
   ) {
     final ctrl = TextEditingController(text: profile.creditHours.toString());
-    showDialog(
+    showGlassDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.creditHours),
@@ -1020,7 +1097,7 @@ class _ProfileBottomSheetState extends ConsumerState<_ProfileBottomSheet> {
     required void Function(int) onSave,
   }) {
     final ctrl = TextEditingController(text: initial);
-    showDialog(
+    showGlassDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.hourGoal),

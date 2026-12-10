@@ -102,10 +102,31 @@ List<Map<String, dynamic>> _collectPeopleCards({
             : (completed == 1 ? '2a visita' : 'Concluída');
         final days = DateTime.now().difference(last.date).inDays;
 
+        // Mesmo bonequinho da aba Cards (categoria e gênero herdados do pai
+        // ou de outro registro do endereço).
+        T? inherit<T>(T? Function(Visit v) pick) {
+          final own = pick(last);
+          if (own != null) return own;
+          if (last.parentId != null) {
+            for (final v in a.visits) {
+              if (v.id == last.parentId && pick(v) != null) return pick(v);
+            }
+          }
+          for (final v in a.visits) {
+            if (pick(v) != null) return pick(v);
+          }
+          return null;
+        }
+
+        final category = inherit((v) => v.personCategory) ?? PersonCategory.adult;
+        final gender = inherit((v) => v.gender);
+        final avatar = category.getIconPath(gender);
+
         items.add(
           _AndroidAutoItem(
             sortDate: anchor.date,
             daysSince: days,
+            avatar: avatar,
             stage: mode == _AndroidAutoMode.bibleStudy ? 'Estudo' : stage,
             id: '${t.id}:${s.id}:${a.id}:${anchor.id}',
             title: displayName,
@@ -129,6 +150,7 @@ List<Map<String, dynamic>> _collectPeopleCards({
             'navigationQuery': e.navigationQuery,
             'daysSince': e.daysSince,
             'stage': e.stage,
+            'avatar': e.avatar,
           })
       .toList();
 }
@@ -180,6 +202,7 @@ class _AndroidAutoItem {
   final DateTime sortDate;
   final int daysSince;
   final String stage;
+  final String avatar;
   final String id;
   final String title;
   final String subtitle;
@@ -190,6 +213,7 @@ class _AndroidAutoItem {
     required this.sortDate,
     required this.daysSince,
     required this.stage,
+    required this.avatar,
     required this.id,
     required this.title,
     required this.subtitle,

@@ -1,3 +1,6 @@
+import '../design/person_avatar.dart';
+import '../design/glass.dart';
+import '../design/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../config/app_localizations.dart';
@@ -78,8 +81,7 @@ class _CardTabState extends ConsumerState<CardTab> {
       if (child.status != VisitStatus.bibleStudy) continue;
       if (child.parentId == null) continue;
 
-      final parentIndex =
-          visits.indexWhere((v) => v.id == child.parentId);
+      final parentIndex = visits.indexWhere((v) => v.id == child.parentId);
       if (parentIndex == -1) continue;
       final parent = visits[parentIndex];
       if (parent.status != VisitStatus.interested &&
@@ -164,7 +166,8 @@ class _CardTabState extends ConsumerState<CardTab> {
           }
 
           return SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(
+                Gaps.md, Gaps.xs, Gaps.md, Gaps.tabBarClearance),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -177,14 +180,8 @@ class _CardTabState extends ConsumerState<CardTab> {
                 const SizedBox(height: 24),
 
                 // Título da seção de interessados
-                Text(
-                  l10n.interestedPlural,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 12),
+                SectionHeader(l10n.interestedPlural),
+                const SizedBox(height: Gaps.xxs),
 
                 // Lista de interessados
                 if (interestedItems.isEmpty && bibleStudyItems.isEmpty)
@@ -209,14 +206,8 @@ class _CardTabState extends ConsumerState<CardTab> {
                   if (bibleStudyItems.isNotEmpty) ...[
                     const SizedBox(height: 28),
                     // Título da seção de Estudos Bíblicos
-                    Text(
-                      l10n.bibleStudiesTitle,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
+                    SectionHeader(l10n.bibleStudiesTitle),
+                    const SizedBox(height: Gaps.xxs),
                     _buildBibleStudyStack(bibleStudyItems),
                   ],
                 ],
@@ -351,13 +342,13 @@ class _CardTabState extends ConsumerState<CardTab> {
           final lastVisit = _lastRelevantVisitForInterested(a) ?? a.lastVisit;
           if (lastVisit == null) continue;
 
-            items.add(_InterestedItem(
-              territory: t,
-              street: s,
-              address: a,
-              lastVisit: lastVisit,
-              revisitStage: _currentRevisitStageLabel(a, l10n),
-            ));
+          items.add(_InterestedItem(
+            territory: t,
+            street: s,
+            address: a,
+            lastVisit: lastVisit,
+            revisitStage: _currentRevisitStageLabel(a, l10n),
+          ));
         }
       }
     }
@@ -384,13 +375,13 @@ class _CardTabState extends ConsumerState<CardTab> {
           final lastVisit = _lastRelevantVisitForInterested(a) ?? a.lastVisit;
           if (lastVisit == null) continue;
 
-            items.add(_InterestedItem(
-              territory: t,
-              street: s,
-              address: a,
-              lastVisit: lastVisit,
-              revisitStage: _currentRevisitStageLabel(a, l10n),
-            ));
+          items.add(_InterestedItem(
+            territory: t,
+            street: s,
+            address: a,
+            lastVisit: lastVisit,
+            revisitStage: _currentRevisitStageLabel(a, l10n),
+          ));
         }
       }
     }
@@ -418,9 +409,9 @@ class _InterestedStackCard extends ConsumerWidget {
   });
 
   Color _getUrgencyColor(int days) {
-    if (days > 14) return Colors.red;
-    if (days > 7) return Colors.orange;
-    return Colors.green;
+    if (days > 14) return const Color(0xFFFF453A);
+    if (days > 7) return const Color(0xFFFF9F0A);
+    return const Color(0xFF34C759);
   }
 
   String _resolvePersonName(BuildContext context) {
@@ -455,58 +446,74 @@ class _InterestedStackCard extends ConsumerWidget {
     final personName = _resolvePersonName(context);
 
     // Herdar metadados (categoria e gênero) do pai ou de outros registros no endereço
-    final personCategory = item.lastVisit.personCategory ?? () {
-      if (item.lastVisit.parentId != null) {
-        try {
-          return item.address.visits
-              .firstWhere((v) => v.id == item.lastVisit.parentId)
-              .personCategory;
-        } catch (_) {}
-      }
-      try {
-        return item.address.visits
-            .firstWhere((v) => v.personCategory != null)
-            .personCategory;
-      } catch (_) {}
-      return null;
-    }();
+    final personCategory = item.lastVisit.personCategory ??
+        () {
+          if (item.lastVisit.parentId != null) {
+            try {
+              return item.address.visits
+                  .firstWhere((v) => v.id == item.lastVisit.parentId)
+                  .personCategory;
+            } catch (_) {}
+          }
+          try {
+            return item.address.visits
+                .firstWhere((v) => v.personCategory != null)
+                .personCategory;
+          } catch (_) {}
+          return null;
+        }();
 
-    final gender = item.lastVisit.gender ?? () {
-      if (item.lastVisit.parentId != null) {
-        try {
-          return item.address.visits
-              .firstWhere((v) => v.id == item.lastVisit.parentId)
-              .gender;
-        } catch (_) {}
-      }
-      try {
-        return item.address.visits
-            .firstWhere((v) => v.gender != null)
-            .gender;
-      } catch (_) {}
-      return null;
-    }();
+    final gender = item.lastVisit.gender ??
+        () {
+          if (item.lastVisit.parentId != null) {
+            try {
+              return item.address.visits
+                  .firstWhere((v) => v.id == item.lastVisit.parentId)
+                  .gender;
+            } catch (_) {}
+          }
+          try {
+            return item.address.visits
+                .firstWhere((v) => v.gender != null)
+                .gender;
+          } catch (_) {}
+          return null;
+        }();
 
     final catIconPath = personCategory?.getIconPath(gender);
 
-    final cardBg = isDark ? const Color(0xFF404040) : Colors.white;
-    final cardBorder = isDark ? Colors.white12 : Colors.grey.shade300;
-    final accentColor =
-        isBibleStudy ? const Color(0xFF7E57C2) : theme.primaryColor;
+    final cs = theme.colorScheme;
+    final text = theme.textTheme;
+    final g = context.glass;
+    final accentColor = isBibleStudy ? const Color(0xFFAF52DE) : cs.primary;
+    final urgency = _getUrgencyColor(days);
+    // Superfície opaca: os cartões se sobrepõem na pilha.
+    final cardBg = Color.alphaBlend(
+        g.fill,
+        theme.scaffoldBackgroundColor == Colors.transparent
+            ? (isDark ? const Color(0xFF09090B) : const Color(0xFFF2F2F7))
+            : theme.scaffoldBackgroundColor);
+    final address =
+        '${item.street.name}, ${item.address.number}${item.territory.neighborhood?.isNotEmpty == true ? ' - ${item.territory.neighborhood}' : ''}';
 
-    return Container(
-      decoration: BoxDecoration(
+    return AnimatedContainer(
+      duration: Motion.medium,
+      curve: Motion.spring,
+      decoration: ShapeDecoration(
         color: cardBg,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isExpanded ? accentColor.withOpacity(0.7) : cardBorder,
-          width: isExpanded ? 1.5 : 1.0,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(Radii.xl),
+          side: BorderSide(
+            color: isExpanded ? accentColor.withValues(alpha: 0.55) : g.border,
+            width: isExpanded ? 1.4 : 1,
+          ),
         ),
-        boxShadow: [
+        shadows: [
           BoxShadow(
-            color: Colors.black.withOpacity(isDark ? (isExpanded ? 0.45 : 0.25) : (isExpanded ? 0.14 : 0.06)),
-            blurRadius: isExpanded ? 10 : 4,
-            offset: Offset(0, isExpanded ? 4 : 2),
+            color: g.shadow
+                .withValues(alpha: g.shadow.a * (isExpanded ? 1.8 : 0.9)),
+            blurRadius: isExpanded ? 28 : 12,
+            offset: Offset(0, isExpanded ? 10 : 3),
           ),
         ],
       ),
@@ -515,288 +522,174 @@ class _InterestedStackCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          // 1. HEADER (Espaço do nome - onde o clique assume a sobreposição)
-          InkWell(
+          // 1. Cabeçalho (nome) — toque assume a sobreposição
+          Pressable(
             onTap: onHeaderTap,
+            scale: 0.985,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+              padding: const EdgeInsets.fromLTRB(Gaps.lg, 14, Gaps.md, 14),
               child: Row(
                 children: [
                   Expanded(
                     child: Text(
                       personName,
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w600,
-                        color: isDark
-                            ? Colors.white.withOpacity(0.92)
-                            : Colors.black87,
-                        letterSpacing: 0.2,
-                      ),
+                      style: text.titleLarge,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  if (!isExpanded) ...[
-                    Icon(
-                      Icons.access_time,
-                      size: 14,
-                      color: _getUrgencyColor(days),
+                  if (!isExpanded)
+                    StatusPill(
+                      label: l10n.daysCount(days),
+                      color: urgency,
+                      icon: Icon(Icons.schedule_rounded,
+                          size: 12, color: urgency),
                     ),
-                    const SizedBox(width: 4),
-                    Text(
-                      l10n.daysCount(days),
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: _getUrgencyColor(days),
-                      ),
-                    ),
-                  ],
                 ],
               ),
             ),
           ),
 
-          // Linha divisória horizontal logo abaixo do nome (estética idêntica à imagem 1)
-          Divider(
-            height: 1,
-            thickness: 1,
-            color: isDark ? Colors.white12 : Colors.grey.shade200,
-          ),
+          Divider(height: 1, color: cs.outlineVariant),
 
-          // Espaço de sobreposição quando recolhido para o próximo card iniciar na divisória
+          // Espaço de sobreposição quando recolhido
           if (!isExpanded) const SizedBox(height: 12),
 
-          // 2. CORPO DO CARD (Aparece apenas quando o card está expandido na sobreposição)
+          // 2. Corpo (apenas quando expandido)
           if (isExpanded)
             GestureDetector(
               onTap: onActionTap,
               behavior: HitTestBehavior.opaque,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+                padding: const EdgeInsets.fromLTRB(
+                    Gaps.lg, Gaps.lg, Gaps.md, Gaps.md),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Linha Avatar + Dias (Grande destaque, igual Ministry Assistant)
                     Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        // Avatar circular
-                        Stack(
-                          children: [
-                            Container(
-                              width: 60,
-                              height: 60,
-                              decoration: BoxDecoration(
-                                color: isBibleStudy
-                                    ? const Color(0xFF673AB7)
-                                    : (catIconPath != null
-                                        ? (isDark
-                                            ? Colors.grey.shade800
-                                            : Colors.grey.shade200)
-                                        : const Color(0xFFE53935)), // Vermelho da imagem 1
-                                shape: BoxShape.circle,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withOpacity(0.2),
-                                    blurRadius: 4,
-                                    offset: const Offset(0, 2),
-                                  ),
-                                ],
-                              ),
-                              alignment: Alignment.center,
-                              child: catIconPath != null
-                                  ? ClipOval(
-                                      child: Image.asset(
-                                        catIconPath,
-                                        width: 44,
-                                        height: 44,
-                                        fit: BoxFit.cover,
-                                        errorBuilder: (_, __, ___) =>
-                                            const Icon(Icons.person,
-                                                size: 36, color: Colors.white),
-                                      ),
-                                    )
-                                  : const Icon(Icons.person,
-                                      size: 36, color: Colors.white),
-                            ),
-                            if (isBibleStudy)
-                              Positioned(
-                                bottom: 0,
-                                right: 0,
-                                child: Container(
-                                  width: 20,
-                                  height: 20,
-                                  decoration: BoxDecoration(
-                                    color: Colors.amber.shade700,
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                        color: Colors.white, width: 1.5),
-                                  ),
-                                  child: const Center(
-                                    child: Text('📖',
-                                        style: TextStyle(fontSize: 10)),
-                                  ),
-                                ),
-                              ),
-                          ],
+                        _PersonAvatar(
+                          iconPath: catIconPath,
+                          color: accentColor,
+                          isBibleStudy: isBibleStudy,
                         ),
-                        const SizedBox(width: 16),
-
-                        // Dias em fonte grande + badge de estágio
+                        const SizedBox(width: Gaps.md),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
                                 l10n.daysCount(days),
-                                style: TextStyle(
-                                  fontSize: 30,
-                                  fontWeight: FontWeight.w400,
-                                  color: isDark
-                                      ? Colors.white.withOpacity(0.92)
-                                      : Colors.black87,
-                                  letterSpacing: -0.5,
+                                style: text.displaySmall?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  fontFeatures: tabularFigures,
+                                  color: urgency == const Color(0xFFFF453A)
+                                      ? urgency
+                                      : null,
                                 ),
                               ),
-                              const SizedBox(height: 4),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 3),
-                                decoration: BoxDecoration(
-                                  color: (isBibleStudy
-                                          ? const Color(0xFF673AB7)
-                                          : Colors.blue)
-                                      .withOpacity(0.15),
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    color: (isBibleStudy
-                                            ? const Color(0xFF673AB7)
-                                            : Colors.blue)
-                                        .withOpacity(0.4),
-                                  ),
-                                ),
-                                child: Text(
-                                  item.revisitStage,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    color: isBibleStudy
-                                        ? const Color(0xFFB39DDB)
-                                        : Colors.blue.shade300,
-                                  ),
-                                ),
+                              const SizedBox(height: 6),
+                              Wrap(
+                                spacing: 6,
+                                runSpacing: 4,
+                                children: [
+                                  StatusPill(
+                                      label: item.revisitStage,
+                                      color: accentColor),
+                                ],
                               ),
                             ],
                           ),
                         ),
                       ],
                     ),
-
-                    const SizedBox(height: 16),
+                    const SizedBox(height: Gaps.md),
 
                     // Endereço
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(
-                          Icons.location_on_outlined,
-                          size: 18,
-                          color: isDark ? Colors.white70 : Colors.grey.shade700,
-                        ),
+                        Icon(Icons.place_rounded, size: 18, color: accentColor),
                         const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            '${item.street.name}, ${item.address.number}${item.territory.neighborhood?.isNotEmpty == true ? ' - ${item.territory.neighborhood}' : ''}',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: isDark
-                                  ? Colors.white.withOpacity(0.85)
-                                  : Colors.black87,
-                            ),
-                          ),
-                        ),
+                        Expanded(child: Text(address, style: text.titleSmall)),
                       ],
                     ),
 
-                    // Notas / Observações
+                    // Notas
                     if (item.lastVisit.notes?.isNotEmpty == true) ...[
-                      const SizedBox(height: 10),
+                      const SizedBox(height: Gaps.sm),
                       Container(
                         width: double.infinity,
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: isDark ? Colors.black26 : Colors.grey.shade100,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(
-                            color:
-                                isDark ? Colors.white12 : Colors.grey.shade300,
+                        padding: const EdgeInsets.all(Gaps.sm),
+                        decoration: ShapeDecoration(
+                          color: cs.onSurface.withValues(alpha: 0.05),
+                          shape: RoundedSuperellipseBorder(
+                            borderRadius: BorderRadius.circular(
+                                Radii.inner(Radii.xl, Gaps.xs)),
                           ),
                         ),
                         child: Text(
                           item.lastVisit.notes!,
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: isDark ? Colors.white70 : Colors.black87,
-                            height: 1.3,
-                          ),
+                          style: text.bodyMedium?.copyWith(
+                              color: cs.onSurface.withValues(alpha: 0.85)),
                         ),
                       ),
                     ],
 
-                    const SizedBox(height: 14),
+                    const SizedBox(height: Gaps.md),
 
-                    // Ações: Mapas, Navegação GPS e Botão "+" idêntico à imagem 1
+                    // Ações
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
                       children: [
-                        IconButton(
-                          onPressed: () {
-                            launchUrl(Uri.parse(
-                              'https://www.google.com/maps/search/?api=1&query='
-                              '${Uri.encodeComponent('${item.street.name}, ${item.address.number}')}',
-                            ));
-                          },
-                          icon: const Icon(Icons.map_outlined),
+                        _CardAction(
+                          icon: Icons.map_rounded,
                           tooltip: l10n.openMaps,
-                          color: isDark ? Colors.white70 : Colors.grey.shade700,
+                          onTap: () => launchUrl(Uri.parse(
+                            'https://www.google.com/maps/search/?api=1&query='
+                            '${Uri.encodeComponent('${item.street.name}, ${item.address.number}')}',
+                          )),
                         ),
-                        const SizedBox(width: 4),
-                        IconButton(
-                          onPressed: () {
-                            final query = Uri.encodeComponent(
-                              '${item.street.name}, ${item.address.number}',
-                            );
-                            launchUrl(Uri.parse(
-                              'https://www.google.com/maps/dir/?api=1&destination=$query',
-                            ));
-                          },
-                          icon: const Icon(Icons.navigation_outlined),
+                        const SizedBox(width: Gaps.xs),
+                        _CardAction(
+                          icon: Icons.navigation_rounded,
                           tooltip: l10n.navigate,
-                          color: isDark ? Colors.white70 : Colors.grey.shade700,
+                          onTap: () => launchUrl(Uri.parse(
+                            'https://www.google.com/maps/dir/?api=1&destination='
+                            '${Uri.encodeComponent('${item.street.name}, ${item.address.number}')}',
+                          )),
                         ),
-                        const SizedBox(width: 12),
-                        // Botão circular "+" (estilo Ministry Assistant da imagem 1)
-                        GestureDetector(
+                        const Spacer(),
+                        Pressable(
                           onTap: onActionTap,
                           child: Container(
-                            width: 44,
-                            height: 44,
-                            decoration: const BoxDecoration(
-                              color: Color(0xFF009688), // Teal da imagem 1
-                              shape: BoxShape.circle,
-                              boxShadow: [
+                            height: 48,
+                            padding: const EdgeInsets.symmetric(horizontal: 18),
+                            decoration: ShapeDecoration(
+                              color: accentColor,
+                              shape: RoundedSuperellipseBorder(
+                                borderRadius: BorderRadius.circular(Radii.md),
+                              ),
+                              shadows: [
                                 BoxShadow(
-                                  color: Colors.black26,
-                                  blurRadius: 4,
-                                  offset: Offset(0, 2),
+                                  color: accentColor.withValues(alpha: 0.35),
+                                  blurRadius: 16,
+                                  offset: const Offset(0, 6),
                                 ),
                               ],
                             ),
-                            child: const Icon(Icons.add,
-                                color: Colors.white, size: 26),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.add_rounded,
+                                    color: _onColor(accentColor), size: 22),
+                                const SizedBox(width: 4),
+                                Text(
+                                  l10n.visitLabel,
+                                  style: text.labelLarge
+                                      ?.copyWith(color: _onColor(accentColor)),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ],
@@ -806,6 +699,116 @@ class _InterestedStackCard extends ConsumerWidget {
               ),
             ),
         ],
+      ),
+    );
+  }
+
+  static Color _onColor(Color c) =>
+      ThemeData.estimateBrightnessForColor(c) == Brightness.dark
+          ? Colors.white
+          : const Color(0xFF111114);
+}
+
+/// Avatar com o bonequinho da pessoa em anel com gradiente.
+class _PersonAvatar extends StatelessWidget {
+  const _PersonAvatar({
+    required this.iconPath,
+    required this.color,
+    required this.isBibleStudy,
+  });
+
+  final String? iconPath;
+  final Color color;
+  final bool isBibleStudy;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Container(
+          width: 68,
+          height: 68,
+          padding: const EdgeInsets.all(3),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [color, color.withValues(alpha: 0.35)],
+            ),
+            boxShadow: [
+              BoxShadow(
+                  color: color.withValues(alpha: 0.30),
+                  blurRadius: 14,
+                  offset: const Offset(0, 5)),
+            ],
+          ),
+          child: ClipOval(
+            child: ColoredBox(
+              color: cs.surfaceContainerHighest,
+              child: iconPath != null
+                  ? Image.asset(
+                      iconPath!,
+                      fit: BoxFit.cover,
+                      filterQuality: FilterQuality.high,
+                      errorBuilder: (_, __, ___) =>
+                          const PersonAvatar(size: 62),
+                    )
+                  : const PersonAvatar(size: 62),
+            ),
+          ),
+        ),
+        if (isBibleStudy)
+          Positioned(
+            bottom: -2,
+            right: -2,
+            child: Container(
+              width: 24,
+              height: 24,
+              decoration: BoxDecoration(
+                color: const Color(0xFFFF9F0A),
+                shape: BoxShape.circle,
+                border: Border.all(color: cs.surface, width: 2),
+              ),
+              child: const Center(
+                  child: Text('📖', style: TextStyle(fontSize: 11))),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Botão tonal squircle do cartão.
+class _CardAction extends StatelessWidget {
+  const _CardAction(
+      {required this.icon, required this.tooltip, required this.onTap});
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Tooltip(
+      message: tooltip,
+      child: Pressable(
+        onTap: onTap,
+        scale: 0.92,
+        child: Container(
+          width: 48,
+          height: 48,
+          decoration: ShapeDecoration(
+            color: cs.onSurface.withValues(alpha: 0.06),
+            shape: RoundedSuperellipseBorder(
+                borderRadius: BorderRadius.circular(Radii.md)),
+          ),
+          child:
+              Icon(icon, color: cs.onSurface.withValues(alpha: 0.8), size: 22),
+        ),
       ),
     );
   }

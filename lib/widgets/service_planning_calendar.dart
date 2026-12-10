@@ -1,3 +1,5 @@
+import '../design/glass.dart';
+import '../design/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/publisher_profile_provider.dart';
@@ -59,168 +61,163 @@ class _ServicePlanningCalendarState
     // Adjust for Sunday start (0) instead of Monday start (1)
     final startOffset = firstWeekday % 7;
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Header with month navigation
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.chevron_left),
-                  onPressed: () {
-                    _changeMonth(DateTime(
-                        selectedMonth.year, selectedMonth.month - 1));
-                  },
-                ),
-                Column(
-                  children: [
-                    Text(
+    final cs = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
+    return GlassCard(
+      padding: const EdgeInsets.fromLTRB(Gaps.sm, Gaps.xs, Gaps.sm, Gaps.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Header with month navigation
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              IconButton(
+                icon: const Icon(Icons.chevron_left),
+                onPressed: () {
+                  _changeMonth(
+                      DateTime(selectedMonth.year, selectedMonth.month - 1));
+                },
+              ),
+              Column(
+                children: [
+                  AnimatedSwitcher(
+                    duration: Motion.medium,
+                    switchInCurve: Motion.spring,
+                    child: Text(
                       l10n.getMonthName(selectedMonth.month),
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
+                      key: ValueKey(selectedMonth),
+                      style: text.titleMedium,
                     ),
-                    Text(
-                      '${selectedMonth.year}',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey,
-                      ),
-                    ),
-                  ],
+                  ),
+                  Text('${selectedMonth.year}', style: text.bodySmall),
+                ],
+              ),
+              IconButton(
+                icon: const Icon(Icons.chevron_right),
+                onPressed: () {
+                  _changeMonth(
+                      DateTime(selectedMonth.year, selectedMonth.month + 1));
+                },
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+
+          // Resumo: planejado x meta
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Gaps.xs),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _buildSummaryItem(
+                    l10n.planned,
+                    '${plan.totalPlannedHours.toStringAsFixed(1)}h',
+                    Icons.event_note_rounded,
+                  ),
                 ),
-                IconButton(
-                  icon: const Icon(Icons.chevron_right),
-                  onPressed: () {
-                    _changeMonth(DateTime(
-                        selectedMonth.year, selectedMonth.month + 1));
-                  },
+                const SizedBox(width: Gaps.xs),
+                Expanded(
+                  child: _buildSummaryItem(
+                    l10n.target,
+                    '${profile.effectiveTargetHours}h',
+                    Icons.flag_rounded,
+                  ),
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+          ),
+          const SizedBox(height: Gaps.md),
 
-            // Summary row with planned hours and target - transparencia + contorno no tema escuro
-            Builder(
-              builder: (context) {
-                final isDark = Theme.of(context).brightness == Brightness.dark;
-                final primaryColor = ref.watch(themeColorProvider);
-                return Container(
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-                  decoration: BoxDecoration(
-                    color: primaryColor.withOpacity(isDark ? 0.5 : 1.0),
-                    borderRadius: BorderRadius.circular(8),
-                    border: isDark
-                        ? Border.all(color: primaryColor, width: 1.5)
-                        : null,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children: [
-                      _buildSummaryItem(
-                        l10n.planned,
-                        '${plan.totalPlannedHours.toStringAsFixed(1)}h',
-                        Icons.event_note,
-                      ),
-                      Container(
-                          width: 1,
-                          height: 30,
-                          color:
-                              isDark ? Colors.white54 : Colors.grey.shade300),
-                      _buildSummaryItem(
-                        l10n.target,
-                        '${profile.effectiveTargetHours}h',
-                        Icons.flag,
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
-            const SizedBox(height: 12),
-
-            // Weekday headers
-            Row(
-              children: l10n.weekdayAbbreviations
-                  .map((day) => Expanded(
-                        child: Center(
-                          child: Text(
-                            day,
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              color: Colors.grey.shade600,
-                              fontSize: 12,
-                            ),
+          // Weekday headers
+          Row(
+            children: l10n.weekdayAbbreviations
+                .map((day) => Expanded(
+                      child: Center(
+                        child: Text(
+                          day,
+                          style: text.labelSmall?.copyWith(
+                            color: cs.onSurfaceVariant,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
-                      ))
-                  .toList(),
+                      ),
+                    ))
+                .toList(),
+          ),
+          const SizedBox(height: 4),
+
+          // Calendar grid
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 7,
+              childAspectRatio: 1,
             ),
-            const SizedBox(height: 4),
+            itemCount: startOffset + daysInMonth,
+            itemBuilder: (context, index) {
+              if (index < startOffset) {
+                return const SizedBox();
+              }
 
-            // Calendar grid
-            GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 7,
-                childAspectRatio: 1,
-              ),
-              itemCount: startOffset + daysInMonth,
-              itemBuilder: (context, index) {
-                if (index < startOffset) {
-                  return const SizedBox();
-                }
+              final day = index - startOffset + 1;
+              final plannedHours = plan.dailyPlans[day] ?? 0;
+              final actualHours = plan.dailyActual[day] ?? 0;
+              final isToday = _isToday(day);
+              final isPast = _isPastDay(day);
 
-                final day = index - startOffset + 1;
-                final plannedHours = plan.dailyPlans[day] ?? 0;
-                final actualHours = plan.dailyActual[day] ?? 0;
-                final isToday = _isToday(day);
-                final isPast = _isPastDay(day);
-
-                return _DayCell(
-                  day: day,
-                  plannedHours: plannedHours,
-                  actualHours: actualHours,
-                  isToday: isToday,
-                  isPast: isPast,
-                  onTap: () => _showPlanDialog(
-                      context, day, plannedHours, actualHours, isPast),
-                );
-              },
-            ),
-          ],
-        ),
+              return _DayCell(
+                day: day,
+                plannedHours: plannedHours,
+                actualHours: actualHours,
+                isToday: isToday,
+                isPast: isPast,
+                onTap: () => _showPlanDialog(
+                    context, day, plannedHours, actualHours, isPast),
+              );
+            },
+          ),
+        ],
       ),
     );
   }
 
   Widget _buildSummaryItem(String label, String value, IconData icon) {
-    return Column(
-      children: [
-        Icon(icon, size: 16, color: Colors.grey.shade600),
-        const SizedBox(height: 2),
-        Text(
-          value,
-          style: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.bold,
-          ),
+    final cs = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: Gaps.sm, vertical: 10),
+      decoration: ShapeDecoration(
+        color: cs.onSurface.withValues(alpha: 0.05),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(Radii.inner(Radii.xl, Gaps.sm)),
         ),
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 10,
-            color: Colors.grey.shade600,
+      ),
+      child: Row(
+        children: [
+          Icon(icon, size: 18, color: cs.primary),
+          const SizedBox(width: Gaps.xs),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  value,
+                  style: text.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    fontFeatures: tabularFigures,
+                  ),
+                ),
+                Text(label,
+                    style: text.bodySmall,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis),
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -250,7 +247,7 @@ class _ServicePlanningCalendarState
     );
     final notifier = ref.read(monthlyPlanProvider.notifier);
 
-    showDialog(
+    showGlassDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(l10n.planningDay(day)),
@@ -352,49 +349,53 @@ class _DayCell extends ConsumerWidget {
         canShowResult && actualHours < plannedHours && actualHours > 0;
     final bool noActual = canShowResult && actualHours == 0;
 
-    // Cores com transparência suave - mais visível no tema escuro sem ser muito forte
-    final Color planningBgColor;
-    if (hasPlanning) {
-      // Opacidade moderada para dias planejados
-      planningBgColor = primaryColor.withOpacity(isDarkMode ? 0.5 : 0.25);
-    } else if (isToday) {
-      // Dia atual: transparência leve + contorno
-      planningBgColor = primaryColor.withOpacity(isDarkMode ? 0.25 : 0.1);
-    } else {
-      planningBgColor = Colors.transparent;
-    }
+    final cs = Theme.of(context).colorScheme;
+    const green = Color(0xFF34C759);
+    const red = Color(0xFFFF453A);
 
-    // Cor do texto das horas - baseado no resultado
-    Color hoursTextColor;
-    if (achievedGoal) {
-      // Verde para objetivo atingido
-      hoursTextColor = Colors.green.shade400;
-    } else if (missedGoal || noActual) {
-      // Vermelho apagado para objetivo não atingido
-      hoursTextColor = isDarkMode ? Colors.red.shade300 : Colors.red.shade400;
-    } else {
-      // Cor padrão para dias futuros
-      hoursTextColor = isDarkMode ? Colors.white : primaryColor;
-    }
+    final Color bg = isToday
+        ? primaryColor
+        : hasPlanning
+            ? primaryColor.withValues(alpha: isDarkMode ? 0.26 : 0.16)
+            : Colors.transparent;
+    final onToday =
+        ThemeData.estimateBrightnessForColor(primaryColor) == Brightness.dark
+            ? Colors.white
+            : const Color(0xFF111114);
 
-    // Cor do texto do dia
-    final dayTextColor = isPast && !isToday
-        ? Colors.grey
-        : (hasPlanning && isDarkMode ? Colors.white : null);
+    final Color dayColor = isToday
+        ? onToday
+        : (isPast ? cs.onSurfaceVariant.withValues(alpha: 0.7) : cs.onSurface);
+    final Color hoursColor = isToday
+        ? onToday
+        : achievedGoal
+            ? green
+            : (missedGoal || noActual)
+                ? red
+                : cs.primary;
 
-    // Mostrar borda no dia atual e nos dias com planejamento no tema escuro
-    final bool showBorder = isToday || (hasPlanning && isDarkMode);
+    String fmt(double h) =>
+        '${h % 1 == 0 ? h.toStringAsFixed(0) : h.toStringAsFixed(1)}h';
 
-    return InkWell(
+    return Pressable(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
-      child: Container(
-        margin: const EdgeInsets.all(2),
-        decoration: BoxDecoration(
-          color: planningBgColor,
-          borderRadius: BorderRadius.circular(8),
-          border: showBorder
-              ? Border.all(color: primaryColor, width: isToday ? 2 : 1.5)
+      scale: 0.9,
+      child: AnimatedContainer(
+        duration: Motion.medium,
+        curve: Motion.spring,
+        margin: const EdgeInsets.all(2.5),
+        decoration: ShapeDecoration(
+          color: bg,
+          shape: RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.circular(Radii.sm)),
+          shadows: isToday
+              ? [
+                  BoxShadow(
+                    color: primaryColor.withValues(alpha: 0.35),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ]
               : null,
         ),
         child: Column(
@@ -403,20 +404,22 @@ class _DayCell extends ConsumerWidget {
             Text(
               day.toString(),
               style: TextStyle(
-                fontSize: 12,
-                fontWeight: isToday ? FontWeight.bold : FontWeight.normal,
-                color: dayTextColor,
+                fontSize: 13,
+                fontWeight:
+                    isToday || hasPlanning ? FontWeight.w700 : FontWeight.w500,
+                color: dayColor,
+                fontFeatures: tabularFigures,
               ),
             ),
             if (hasPlanning)
               Text(
                 canShowResult && actualHours > 0
-                    ? '${actualHours}h'
-                    : '${plannedHours}h',
+                    ? fmt(actualHours)
+                    : fmt(plannedHours),
                 style: TextStyle(
-                  fontSize: 8,
-                  color: hoursTextColor,
-                  fontWeight: FontWeight.bold,
+                  fontSize: 9,
+                  color: hoursColor,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
           ],

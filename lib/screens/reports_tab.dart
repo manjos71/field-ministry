@@ -1,3 +1,5 @@
+import '../design/glass.dart';
+import '../design/tokens.dart';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -22,7 +24,8 @@ class ReportsTab extends ConsumerWidget {
         title: Text(l10n.reports),
       ),
       body: const SingleChildScrollView(
-        padding: EdgeInsets.all(16),
+        padding: EdgeInsets.fromLTRB(
+            Gaps.md, Gaps.xs, Gaps.md, Gaps.tabBarClearance),
         child: Column(
           children: [
             _ServiceTimerCard(),
@@ -209,138 +212,148 @@ class _ServiceTimerCard extends ConsumerWidget {
     final monthlyNotifier = ref.read(monthlyServiceTimeProvider.notifier);
     final monthlyPlanNotifier = ref.read(monthlyPlanProvider.notifier);
 
-    return Card(
-      elevation: 4,
-      surfaceTintColor: Colors.white,
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Header do Cronômetro
-            Text(
-              l10n.serviceTimer,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: Colors.grey,
+    final duration = (session.startTime != null && session.endTime != null)
+        ? session.duration
+        : null;
+    final text = Theme.of(context).textTheme;
+    return GlassCard(
+      padding: const EdgeInsets.all(Gaps.lg),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Cabeçalho do cronômetro
+          Row(
+            children: [
+              Icon(Icons.timer_rounded,
+                  color: Theme.of(context).colorScheme.primary, size: 20),
+              const SizedBox(width: Gaps.xs),
+              Expanded(child: Text(l10n.serviceTimer, style: text.titleMedium)),
+              AnimatedSwitcher(
+                duration: Motion.medium,
+                switchInCurve: Motion.spring,
+                child: duration == null
+                    ? const SizedBox.shrink()
+                    : StatusPill(
+                        key: ValueKey(duration.inMinutes),
+                        label:
+                            '${duration.inHours}h ${(duration.inMinutes % 60).toString().padLeft(2, '0')}min',
+                        color: const Color(0xFF34C759),
+                      ),
               ),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: _TimeInputButton(
-                    label: l10n.start,
-                    time: session.startTime,
-                    color: Colors.green,
-                    onTap: () => notifier.setStartTime(DateTime.now()),
-                    onLongPress: () async {
-                      final now = DateTime.now();
-                      final time = await showTimePicker(
-                        context: context,
-                        initialTime:
-                            TimeOfDay.fromDateTime(session.startTime ?? now),
-                      );
-                      if (time != null) {
-                        final newDate = DateTime(now.year, now.month, now.day,
-                            time.hour, time.minute);
-                        notifier.setStartTime(newDate);
-                      }
-                    },
-                  ),
+            ],
+          ),
+          const SizedBox(height: Gaps.md),
+          Row(
+            children: [
+              Expanded(
+                child: _TimeInputButton(
+                  label: l10n.start,
+                  time: session.startTime,
+                  color: const Color(0xFF34C759),
+                  onTap: () => notifier.setStartTime(DateTime.now()),
+                  onLongPress: () async {
+                    final now = DateTime.now();
+                    final time = await showTimePicker(
+                      context: context,
+                      initialTime:
+                          TimeOfDay.fromDateTime(session.startTime ?? now),
+                    );
+                    if (time != null) {
+                      final newDate = DateTime(
+                          now.year, now.month, now.day, time.hour, time.minute);
+                      notifier.setStartTime(newDate);
+                    }
+                  },
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _TimeInputButton(
-                    label: l10n.end,
-                    time: session.endTime,
-                    color: Colors.red,
-                    onTap: () => notifier.setEndTime(DateTime.now()),
-                    onLongPress: () async {
-                      final now = DateTime.now();
-                      final time = await showTimePicker(
-                        context: context,
-                        initialTime:
-                            TimeOfDay.fromDateTime(session.endTime ?? now),
-                      );
-                      if (time != null) {
-                        final newDate = DateTime(now.year, now.month, now.day,
-                            time.hour, time.minute);
-                        notifier.setEndTime(newDate);
-                      }
-                    },
-                  ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _TimeInputButton(
+                  label: l10n.end,
+                  time: session.endTime,
+                  color: const Color(0xFFFF453A),
+                  onTap: () => notifier.setEndTime(DateTime.now()),
+                  onLongPress: () async {
+                    final now = DateTime.now();
+                    final time = await showTimePicker(
+                      context: context,
+                      initialTime:
+                          TimeOfDay.fromDateTime(session.endTime ?? now),
+                    );
+                    if (time != null) {
+                      final newDate = DateTime(
+                          now.year, now.month, now.day, time.hour, time.minute);
+                      notifier.setEndTime(newDate);
+                    }
+                  },
                 ),
-              ],
-            ),
-            const SizedBox(height: 24),
-            // Buttons Row
-            Row(
-              children: [
-                Expanded(
-                  child: FilledButton.icon(
-                    onPressed: (session.startTime != null &&
-                            session.endTime != null)
-                        ? () async {
-                            // Soma apenas o tempo ainda não registrado
-                            // (intervalos coincidentes não duplicam horas)
-                            await monthlyNotifier.addInterval(
-                                session.startTime!, session.endTime!);
-                            final sel = ref.read(selectedCalendarMonthProvider);
-                            await monthlyPlanNotifier.loadMonth(
-                                sel.year, sel.month);
+              ),
+            ],
+          ),
+          const SizedBox(height: Gaps.lg),
+          // Buttons Row
+          Row(
+            children: [
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: (session.startTime != null &&
+                          session.endTime != null)
+                      ? () async {
+                          // Soma apenas o tempo ainda não registrado
+                          // (intervalos coincidentes não duplicam horas)
+                          await monthlyNotifier.addInterval(
+                              session.startTime!, session.endTime!);
+                          final sel = ref.read(selectedCalendarMonthProvider);
+                          await monthlyPlanNotifier.loadMonth(
+                              sel.year, sel.month);
 
-                            // Reset session
-                            await notifier.reset();
-                            if (context.mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(l10n.timeAddedToMonth),
-                                  backgroundColor: Colors.green,
-                                ),
-                              );
-                            }
+                          // Reset session
+                          await notifier.reset();
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(l10n.timeAddedToMonth),
+                                backgroundColor: Colors.green,
+                              ),
+                            );
                           }
-                        : null,
-                    icon: const Icon(Icons.add_circle),
-                    label: FittedBox(
-                        child: Text(l10n.add.toUpperCase(), maxLines: 1)),
-                    style: FilledButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 12),
-                    ),
+                        }
+                      : null,
+                  icon: const Icon(Icons.add_rounded),
+                  label: FittedBox(child: Text(l10n.add, maxLines: 1)),
+                  style: FilledButton.styleFrom(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
                   ),
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed:
-                        (session.startTime != null && session.endTime != null)
-                            ? () => _generateReport(context, ref)
-                            : null,
-                    icon: const Icon(Icons.assessment),
-                    label: FittedBox(
-                        child: Text(l10n.report.toUpperCase(), maxLines: 1)),
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 12),
-                    ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed:
+                      (session.startTime != null && session.endTime != null)
+                          ? () => _generateReport(context, ref)
+                          : null,
+                  icon: const Icon(Icons.ios_share_rounded),
+                  label: FittedBox(child: Text(l10n.report, maxLines: 1)),
+                  style: OutlinedButton.styleFrom(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
                   ),
                 ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            // Reset Button
-            TextButton.icon(
-              onPressed: (session.startTime != null || session.endTime != null)
-                  ? () => notifier.reset()
-                  : null,
-              icon: const Icon(Icons.refresh, size: 18),
-              label: Text(l10n.clearSession),
-            ),
-          ],
-        ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          // Reset Button
+          TextButton.icon(
+            onPressed: (session.startTime != null || session.endTime != null)
+                ? () => notifier.reset()
+                : null,
+            icon: const Icon(Icons.refresh, size: 18),
+            label: Text(l10n.clearSession),
+          ),
+        ],
       ),
     );
   }
@@ -377,7 +390,7 @@ class _ServiceTimerCard extends ConsumerWidget {
     );
 
     if (context.mounted) {
-      showDialog(
+      showGlassDialog(
         context: context,
         builder: (context) => AlertDialog(
           title: Text(l10n.serviceReport),
@@ -510,32 +523,38 @@ class _TimeInputButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    final text = Theme.of(context).textTheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final has = time != null;
+    return Pressable(
       onTap: onTap,
       onLongPress: onLongPress,
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: color.withValues(alpha: 0.5)),
+      child: AnimatedContainer(
+        duration: Motion.medium,
+        curve: Motion.spring,
+        padding:
+            const EdgeInsets.symmetric(vertical: Gaps.md, horizontal: Gaps.sm),
+        decoration: ShapeDecoration(
+          color: color.withValues(alpha: has ? (isDark ? 0.22 : 0.14) : 0.07),
+          shape: RoundedSuperellipseBorder(
+            borderRadius: BorderRadius.circular(Radii.inner(Radii.xl, Gaps.xs)),
+            side: BorderSide(color: color.withValues(alpha: has ? 0.45 : 0.18)),
+          ),
         ),
         child: Column(
           children: [
             Text(
               label,
-              style: TextStyle(
-                color: color,
-                fontWeight: FontWeight.bold,
-                fontSize: 12,
-              ),
+              style: text.labelMedium
+                  ?.copyWith(color: color, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 4),
             Text(
-              time != null ? DateFormat('HH:mm').format(time!) : '--:--',
-              style: const TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
+              has ? DateFormat('HH:mm').format(time!) : '--:--',
+              style: text.headlineLarge?.copyWith(
+                fontFeatures: tabularFigures,
+                color:
+                    has ? null : Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
           ],

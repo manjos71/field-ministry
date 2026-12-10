@@ -68,9 +68,14 @@ class PeopleListScreen(
 
         val personIcon = carIcon(carContext, R.drawable.ic_car_person)
         for (item in items.take(limit)) {
+            val avatar = AvatarLoader.icon(carContext, item.avatar)
             val row = Row.Builder()
                 .setTitle(item.title)
-                .setImage(personIcon, Row.IMAGE_TYPE_ICON)
+            if (avatar != null) {
+                row.setImage(avatar, Row.IMAGE_TYPE_LARGE)
+            } else {
+                row.setImage(personIcon, Row.IMAGE_TYPE_ICON)
+            }
             if (item.statusLine.isNotEmpty()) row.addText(item.statusLine)
             if (item.subtitle.isNotBlank()) row.addText(item.subtitle)
             // Toque abre o cartão da pessoa, com o botão Navegar.
@@ -133,11 +138,17 @@ class PersonCardScreen(
     override fun onGetTemplate(): Template {
         val pane = Pane.Builder()
 
+        // Bonequinho grande ao lado do cartão (igual à aba Cards).
+        val avatar = AvatarLoader.icon(carContext, item.avatar)
+        if (avatar != null && carContext.carAppApiLevel >= 4) {
+            pane.setImage(avatar)
+        }
+
         if (item.statusLine.isNotEmpty()) {
             pane.addRow(
                 Row.Builder()
                     .setTitle(item.statusLine)
-                    .setImage(carIcon(carContext, R.drawable.ic_car_person), Row.IMAGE_TYPE_ICON)
+                    .setImage(avatar ?: carIcon(carContext, R.drawable.ic_car_person), if (avatar != null) Row.IMAGE_TYPE_SMALL else Row.IMAGE_TYPE_ICON)
                     .build()
             )
         }

@@ -2,7 +2,7 @@ name: field_ministry
 description: "Field Ministry - Gerenciador de territórios e visitas"
 publish_to: 'none'
 
-version: 1.4.1+6
+version: 1.4.2+7
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
@@ -73,6 +73,19 @@ flutter:
   
   assets:
     - assets/icons/
+
+  # Inter (SIL Open Font License) — tipografia do sistema de design
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Inter-Bold.ttf
+          weight: 700
 
 
 flutter_launcher_icons:

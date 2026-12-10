@@ -263,6 +263,36 @@ class AppLocalizations {
         AppLanguage.ru: 'Хорошей работы в служении!',
       });
 
+  String get historyLabel => _t({
+        AppLanguage.pt: 'Histórico',
+        AppLanguage.en: 'History',
+        AppLanguage.es: 'Historial',
+        AppLanguage.de: 'Verlauf',
+        AppLanguage.fr: 'Historique',
+        AppLanguage.it: 'Cronologia',
+        AppLanguage.ru: 'История',
+      });
+
+  String get historyRemainingLabel => _t({
+        AppLanguage.pt: 'Faltam · histórico',
+        AppLanguage.en: 'Left · history',
+        AppLanguage.es: 'Faltan · historial',
+        AppLanguage.de: 'Offen · Verlauf',
+        AppLanguage.fr: 'Reste · historique',
+        AppLanguage.it: 'Mancano · cronologia',
+        AppLanguage.ru: 'Осталось · история',
+      });
+
+  String get visitLabel => _t({
+        AppLanguage.pt: 'Visita',
+        AppLanguage.en: 'Visit',
+        AppLanguage.es: 'Visita',
+        AppLanguage.de: 'Besuch',
+        AppLanguage.fr: 'Visite',
+        AppLanguage.it: 'Visita',
+        AppLanguage.ru: 'Визит',
+      });
+
   String get monthlyTime => _t({
         AppLanguage.pt: 'Tempo do Mês',
         AppLanguage.en: 'Monthly Time',

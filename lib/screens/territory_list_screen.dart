@@ -1,3 +1,5 @@
+import '../design/glass.dart';
+import '../design/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/territory_provider.dart';
@@ -61,7 +63,7 @@ class _TerritoryListScreenState extends ConsumerState<TerritoryListScreen> {
           return RefreshIndicator(
             onRefresh: () => ref.read(territoriesProvider.notifier).refresh(),
             child: ListView.builder(
-              padding: const EdgeInsets.symmetric(vertical: 8),
+              padding: const EdgeInsets.only(top: Gaps.xs, bottom: Gaps.tabBarClearance + 72),
               itemCount: active.length,
               itemBuilder: (context, index) {
                 return _TerritoryCard(territory: active[index]);
@@ -123,7 +125,7 @@ class _TerritoryListScreenState extends ConsumerState<TerritoryListScreen> {
     final nameController = TextEditingController();
     final neighborhoodController = TextEditingController();
 
-    showDialog(
+    showGlassDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(l10n.newTerritory),
@@ -212,9 +214,8 @@ class _TerritoryCard extends ConsumerWidget {
     }
 
     return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(8),
+      margin: const EdgeInsets.symmetric(horizontal: Gaps.md, vertical: 6),
+      child: Pressable(
         onTap: () {
           Navigator.push(
             context,
@@ -226,7 +227,7 @@ class _TerritoryCard extends ConsumerWidget {
         },
         onLongPress: () => _showOptions(context, ref),
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(Gaps.lg),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -251,7 +252,7 @@ class _TerritoryCard extends ConsumerWidget {
                                 .textTheme
                                 .bodyMedium
                                 ?.copyWith(
-                                  color: Colors.grey.shade600,
+                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                                 ),
                           ),
                       ],
@@ -260,9 +261,9 @@ class _TerritoryCard extends ConsumerWidget {
                   Container(
                     padding:
                         const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(
+                    decoration: ShapeDecoration(
                       color: Theme.of(context).colorScheme.secondaryContainer,
-                      borderRadius: BorderRadius.circular(16),
+                      shape: const StadiumBorder(),
                     ),
                     child: Row(
                       children: [
@@ -368,7 +369,7 @@ class _TerritoryCard extends ConsumerWidget {
 
   void _showOptions(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    showModalBottomSheet(
+    showGlassSheet(
       context: context,
       builder: (context) => SafeArea(
         child: Column(
@@ -403,7 +404,7 @@ class _TerritoryCard extends ConsumerWidget {
     final neighborhoodController =
         TextEditingController(text: territory.neighborhood);
 
-    showDialog(
+    showGlassDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(l10n.editTerritory),
@@ -447,7 +448,7 @@ class _TerritoryCard extends ConsumerWidget {
 
   void _confirmDelete(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    showDialog(
+    showGlassDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(l10n.deleteTerritory),

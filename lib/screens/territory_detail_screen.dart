@@ -1,3 +1,4 @@
+import '../design/glass.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -128,7 +129,7 @@ class _TerritoryDetailScreenState extends ConsumerState<TerritoryDetailScreen> {
     final l10n = AppLocalizations.of(context);
     final nameController = TextEditingController();
 
-    showDialog(
+    showGlassDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(l10n.newStreet),
@@ -192,7 +193,7 @@ class _TerritoryDetailScreenState extends ConsumerState<TerritoryDetailScreen> {
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    showDialog(
+    showGlassDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(l10n.editTerritory),
@@ -355,7 +356,7 @@ class _StreetCard extends ConsumerWidget {
 
   void _showOptions(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    showModalBottomSheet(
+    showGlassSheet(
       context: context,
       builder: (context) => SafeArea(
         child: Column(
@@ -396,7 +397,7 @@ class _StreetCard extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final nameController = TextEditingController(text: street.name);
 
-    showDialog(
+    showGlassDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(l10n.editStreet),
@@ -445,7 +446,7 @@ class _StreetCard extends ConsumerWidget {
       return;
     }
 
-    showDialog(
+    showGlassDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(l10n.moveStreet),
@@ -512,7 +513,7 @@ class _StreetCard extends ConsumerWidget {
 
   void _confirmDelete(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    showDialog(
+    showGlassDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(l10n.deleteStreet),
@@ -596,7 +597,7 @@ class _TerritoryMapHeader extends ConsumerWidget {
 
   void _showImageOptions(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    showModalBottomSheet(
+    showGlassSheet(
       context: context,
       builder: (context) => SafeArea(
         child: Column(

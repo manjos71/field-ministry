@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../services/database_service.dart';
+import '../design/app_theme.dart';
 
 // Predefined theme colors (like Google Sheets)
 class ThemeColors {
@@ -146,159 +147,9 @@ final darkThemeProvider = Provider<ThemeData>((ref) {
 });
 
 // Helper to build theme
-ThemeData _buildTheme(Color themeColor, Brightness brightness) {
-  final isDark = brightness == Brightness.dark;
-
-  return ThemeData(
-    useMaterial3: true,
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: themeColor,
-      brightness: brightness,
-      primary: themeColor,
-      // Adjust onPrimary for dark mode validity if needed, but seed usually handles it
-    ),
-    scaffoldBackgroundColor:
-        isDark ? const Color(0xFF121212) : const Color(0xFFF5F5F5),
-
-    // AppBar
-    appBarTheme: AppBarTheme(
-      backgroundColor: isDark ? const Color(0xFF1E1E1E) : themeColor,
-      foregroundColor: isDark ? Colors.white : Colors.white,
-      elevation: 2,
-      centerTitle: false,
-      titleTextStyle: const TextStyle(
-        fontSize: 20,
-        fontWeight: FontWeight.w500,
-        color: Colors.white,
-      ),
-    ),
-
-    // Cards
-    cardTheme: CardThemeData(
-      color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
-      elevation: 2,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(8)),
-      ),
-      margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-    ),
-
-    // Texto
-    textTheme: TextTheme(
-      headlineLarge: TextStyle(
-        fontSize: 24,
-        fontWeight: FontWeight.bold,
-        color: isDark ? Colors.white : const Color(0xFF212121),
-      ),
-      headlineMedium: TextStyle(
-        fontSize: 20,
-        fontWeight: FontWeight.w600,
-        color: isDark ? Colors.white70 : const Color(0xFF212121),
-      ),
-      titleLarge: TextStyle(
-        fontSize: 18,
-        fontWeight: FontWeight.w500,
-        color: isDark ? Colors.white : const Color(0xFF212121),
-      ),
-      titleMedium: TextStyle(
-        fontSize: 16,
-        fontWeight: FontWeight.w500,
-        color: isDark ? Colors.white70 : const Color(0xFF212121),
-      ),
-      bodyLarge: TextStyle(
-        fontSize: 16,
-        color: isDark ? Colors.white : const Color(0xFF212121),
-      ),
-      bodyMedium: TextStyle(
-        fontSize: 14,
-        color: isDark ? Colors.white70 : const Color(0xFF757575),
-      ),
-      bodySmall: TextStyle(
-        fontSize: 12,
-        color: isDark ? Colors.white54 : const Color(0xFFBDBDBD),
-      ),
-    ),
-
-    // Botões
-    floatingActionButtonTheme: FloatingActionButtonThemeData(
-      backgroundColor: themeColor,
-      foregroundColor: Colors.white,
-    ),
-
-    // ListTile
-    listTileTheme: ListTileThemeData(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      tileColor: isDark ? const Color(0xFF1E1E1E) : Colors.white,
-      textColor: isDark ? Colors.white : Colors.black,
-      iconColor: isDark ? Colors.white70 : Colors.black54,
-    ),
-
-    // Divider
-    dividerTheme: DividerThemeData(
-      color: isDark ? const Color(0xFF424242) : const Color(0xFFE0E0E0),
-      thickness: 1,
-      space: 1,
-    ),
-
-    // ExpansionTile (Accordion)
-    expansionTileTheme: ExpansionTileThemeData(
-      backgroundColor: isDark ? const Color(0xFF1E1E1E) : Colors.white,
-      collapsedBackgroundColor: isDark ? const Color(0xFF1E1E1E) : Colors.white,
-      iconColor: themeColor,
-      collapsedIconColor: isDark ? Colors.white70 : const Color(0xFF757575),
-      textColor: isDark ? Colors.white : Colors.black,
-      collapsedTextColor: isDark ? Colors.white : Colors.black,
-    ),
-
-    // Input
-    inputDecorationTheme: InputDecorationTheme(
-      filled: true,
-      fillColor: isDark
-          ? const Color(0xFF424242)
-          : Colors.white, // Lighter than background
-      prefixIconColor: isDark ? Colors.white70 : const Color(0xFF546E7A),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: BorderSide(
-            color: isDark ? const Color(0xFF757575) : const Color(0xFFB0BEC5)),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: BorderSide(
-            color: isDark ? const Color(0xFF757575) : const Color(0xFFB0BEC5)),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: BorderSide(color: themeColor, width: 2),
-      ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      hintStyle: TextStyle(color: isDark ? Colors.white38 : Colors.grey),
-      labelStyle: TextStyle(color: isDark ? Colors.white70 : Colors.grey[800]),
-    ),
-
-    // Dialog
-    dialogTheme: DialogThemeData(
-      backgroundColor: isDark ? const Color(0xFF303030) : Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(12)),
-      ),
-      titleTextStyle: TextStyle(
-          fontSize: 20,
-          fontWeight: FontWeight.bold,
-          color: isDark ? Colors.white : Colors.black),
-      contentTextStyle: TextStyle(
-          fontSize: 16, color: isDark ? Colors.white70 : Colors.black87),
-    ),
-
-    // BottomSheet
-    bottomSheetTheme: BottomSheetThemeData(
-      backgroundColor: isDark ? const Color(0xFF303030) : Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
-    ),
-  );
-}
+/// O visual completo vive em lib/design/app_theme.dart.
+ThemeData _buildTheme(Color themeColor, Brightness brightness) =>
+    buildAppTheme(themeColor, brightness);
 
 // Language Provider
 class LanguageNotifier extends StateNotifier<Locale?> {

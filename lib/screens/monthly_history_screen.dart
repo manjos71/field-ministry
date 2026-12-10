@@ -1,3 +1,5 @@
+import '../design/glass.dart';
+import '../design/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../config/app_localizations.dart';
@@ -77,14 +79,13 @@ class _MonthlyHistoryScreenState extends ConsumerState<MonthlyHistoryScreen> {
   Future<void> _editDay(int day) async {
     final l10n = AppLocalizations.of(context);
     final hours = _hours[day] ?? 0;
-    final timeCtrl =
-        TextEditingController(text: hours > 0 ? _fmt(hours) : '');
-    final revCtrl =
-        TextEditingController(text: (_revisits[day] ?? 0) > 0 ? '${_revisits[day]}' : '');
-    final stuCtrl =
-        TextEditingController(text: (_studies[day] ?? 0) > 0 ? '${_studies[day]}' : '');
+    final timeCtrl = TextEditingController(text: hours > 0 ? _fmt(hours) : '');
+    final revCtrl = TextEditingController(
+        text: (_revisits[day] ?? 0) > 0 ? '${_revisits[day]}' : '');
+    final stuCtrl = TextEditingController(
+        text: (_studies[day] ?? 0) > 0 ? '${_studies[day]}' : '');
 
-    final ok = await showDialog<bool>(
+    final ok = await showGlassDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(
@@ -171,9 +172,11 @@ class _MonthlyHistoryScreenState extends ConsumerState<MonthlyHistoryScreen> {
     final now = DateTime.now();
     final daysInMonth = DateTime(widget.year, widget.month + 1, 0).day;
     final isCurrent = widget.year == now.year && widget.month == now.month;
-    final isPast = DateTime(widget.year, widget.month).isBefore(DateTime(now.year, now.month));
+    final isPast = DateTime(widget.year, widget.month)
+        .isBefore(DateTime(now.year, now.month));
     // Dias restantes incluindo hoje
-    final daysLeft = isPast ? 0 : (isCurrent ? daysInMonth - now.day + 1 : daysInMonth);
+    final daysLeft =
+        isPast ? 0 : (isCurrent ? daysInMonth - now.day + 1 : daysInMonth);
 
     final target = profile.effectiveTargetHours.toDouble();
     final done = data.totalMinutes / 60.0;
@@ -183,22 +186,34 @@ class _MonthlyHistoryScreenState extends ConsumerState<MonthlyHistoryScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-            '${_tr({'pt': 'Histórico', 'en': 'History', 'es': 'Historial'})} • ${l10n.getMonthName(widget.month)} ${widget.year}'),
+        title: Text('${_tr({
+              'pt': 'Histórico',
+              'en': 'History',
+              'es': 'Historial'
+            })} • ${l10n.getMonthName(widget.month)} ${widget.year}'),
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
-          : Column(
+          : ListView(
+              padding: const EdgeInsets.fromLTRB(
+                  Gaps.md, Gaps.xs, Gaps.md, Gaps.xxl),
               children: [
                 _buildSummary(cs, target, done, remaining, perDay, daysLeft,
                     progress, data),
-                const Divider(height: 1),
-                Expanded(
-                  child: ListView.separated(
-                    padding: const EdgeInsets.only(bottom: 24),
-                    itemCount: daysInMonth,
-                    separatorBuilder: (_, __) => const Divider(height: 1),
-                    itemBuilder: (_, i) => _buildDayTile(i + 1, cs, now),
+                SectionHeader(_tr(
+                    {'pt': 'Dias do mês', 'en': 'Days', 'es': 'Días del mes'})),
+                // Lista agrupada (inset grouped) em um cartão de vidro
+                GlassCard(
+                  padding: const EdgeInsets.symmetric(vertical: Gaps.xxs),
+                  child: Column(
+                    children: [
+                      for (var d = 1; d <= daysInMonth; d++) ...[
+                        _buildDayTile(d, cs, now),
+                        if (d < daysInMonth)
+                          Divider(
+                              height: 1, indent: 64, color: cs.outlineVariant),
+                      ],
+                    ],
                   ),
                 ),
               ],
@@ -206,14 +221,18 @@ class _MonthlyHistoryScreenState extends ConsumerState<MonthlyHistoryScreen> {
     );
   }
 
-  Widget _buildSummary(ColorScheme cs, double target, double done,
-      double remaining, double perDay, int daysLeft, double progress,
+  Widget _buildSummary(
+      ColorScheme cs,
+      double target,
+      double done,
+      double remaining,
+      double perDay,
+      int daysLeft,
+      double progress,
       MonthlyServiceTime data) {
     final hasTarget = target > 0;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      color: cs.primaryContainer.withOpacity(0.25),
+    return GlassCard(
+      padding: const EdgeInsets.all(Gaps.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -221,22 +240,12 @@ class _MonthlyHistoryScreenState extends ConsumerState<MonthlyHistoryScreen> {
             Row(
               children: [
                 _stat(
-                    _tr({
-                      'pt': 'Restam',
-                      'en': 'Remaining',
-                      'es': 'Restan'
-                    }),
+                    _tr({'pt': 'Restam', 'en': 'Remaining', 'es': 'Restan'}),
                     remaining <= 0 ? '✓' : '${remaining.toStringAsFixed(1)}h',
                     cs.primary),
                 _stat(
-                    _tr({
-                      'pt': 'Por dia',
-                      'en': 'Per day',
-                      'es': 'Por día'
-                    }),
-                    daysLeft > 0 && remaining > 0
-                        ? _fmt(perDay)
-                        : '--',
+                    _tr({'pt': 'Por dia', 'en': 'Per day', 'es': 'Por día'}),
+                    daysLeft > 0 && remaining > 0 ? _fmt(perDay) : '--',
                     cs.secondary),
                 _stat(
                     _tr({
@@ -272,9 +281,11 @@ class _MonthlyHistoryScreenState extends ConsumerState<MonthlyHistoryScreen> {
           ] else
             Text(
               _tr({
-                'pt': 'Defina uma meta de horas em Config para ver o quanto falta.',
+                'pt':
+                    'Defina uma meta de horas em Config para ver o quanto falta.',
                 'en': 'Set an hours goal in Settings to see what is left.',
-                'es': 'Define una meta de horas en Config para ver cuánto falta.',
+                'es':
+                    'Define una meta de horas en Config para ver cuánto falta.',
               }),
               style: TextStyle(color: cs.onSurfaceVariant),
             ),
@@ -295,12 +306,14 @@ class _MonthlyHistoryScreenState extends ConsumerState<MonthlyHistoryScreen> {
       child: Column(
         children: [
           Text(value,
-              style: TextStyle(
-                  fontSize: 22, fontWeight: FontWeight.bold, color: color)),
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: color,
+                  fontFeatures: tabularFigures)),
           const SizedBox(height: 2),
           Text(label,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 11)),
+              style: Theme.of(context).textTheme.bodySmall),
         ],
       ),
     );
@@ -311,16 +324,15 @@ class _MonthlyHistoryScreenState extends ConsumerState<MonthlyHistoryScreen> {
     final r = _revisits[day] ?? 0;
     final s = _studies[day] ?? 0;
     final date = DateTime(widget.year, widget.month, day);
-    final isToday = date.year == now.year &&
-        date.month == now.month &&
-        date.day == now.day;
+    final isToday =
+        date.year == now.year && date.month == now.month && date.day == now.day;
     final isFuture = date.isAfter(DateTime(now.year, now.month, now.day));
     final hasData = h > 0 || r > 0 || s > 0;
     const weekdays = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
 
     return ListTile(
       dense: true,
-      tileColor: isToday ? cs.primary.withOpacity(0.08) : null,
+      tileColor: isToday ? cs.primary.withValues(alpha: 0.10) : null,
       leading: SizedBox(
         width: 36,
         child: Column(

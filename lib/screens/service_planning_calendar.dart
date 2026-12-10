@@ -1,3 +1,4 @@
+import '../design/glass.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/publisher_profile_provider.dart';
@@ -251,7 +252,7 @@ class _ServicePlanningCalendarState
     );
     final notifier = ref.read(monthlyPlanProvider.notifier);
 
-    showDialog(
+    showGlassDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(l10n.planningDay(day)),

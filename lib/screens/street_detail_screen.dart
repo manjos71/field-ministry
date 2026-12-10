@@ -1,3 +1,4 @@
+import '../design/glass.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -129,7 +130,7 @@ class _StreetDetailScreenState extends ConsumerState<StreetDetailScreen> {
             children: [
               Flexible(child: Text(street.name)),
               const SizedBox(width: 8),
-              Icon(Icons.edit, size: 16, color: Colors.white.withOpacity(0.7)),
+              Icon(Icons.edit, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
             ],
           ),
         ),
@@ -209,7 +210,7 @@ class _StreetDetailScreenState extends ConsumerState<StreetDetailScreen> {
 
   void _showFilterSortDialog(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    showModalBottomSheet(
+    showGlassSheet(
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setModalState) => SafeArea(
@@ -330,7 +331,7 @@ class _StreetDetailScreenState extends ConsumerState<StreetDetailScreen> {
     final l10n = AppLocalizations.of(context);
     final nameController = TextEditingController(text: street.name);
 
-    showDialog(
+    showGlassDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(l10n.editStreetName),
@@ -377,7 +378,7 @@ class _StreetDetailScreenState extends ConsumerState<StreetDetailScreen> {
     final l10n = AppLocalizations.of(context);
     final numberController = TextEditingController();
 
-    showDialog(
+    showGlassDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(l10n.newNumber),
@@ -436,7 +437,7 @@ class _StreetDetailScreenState extends ConsumerState<StreetDetailScreen> {
     final toController = TextEditingController(text: '99');
     String filter = 'all'; // 'all', 'odd', 'even'
 
-    showDialog(
+    showGlassDialog(
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setState) => AlertDialog(
@@ -554,7 +555,7 @@ class _StreetDetailScreenState extends ConsumerState<StreetDetailScreen> {
       } catch (_) {}
     }
 
-    showModalBottomSheet(
+    showGlassSheet(
       context: context,
       isScrollControlled: true,
       builder: (sheetContext) => StatefulBuilder(
@@ -825,7 +826,7 @@ class _StreetDetailScreenState extends ConsumerState<StreetDetailScreen> {
     Gender? selectedGender = visit.gender;
     final l10n = AppLocalizations.of(context);
 
-    showModalBottomSheet(
+    showGlassSheet(
       context: context,
       isScrollControlled: true,
       builder: (context) => StatefulBuilder(
@@ -1085,7 +1086,7 @@ class _StreetDetailScreenState extends ConsumerState<StreetDetailScreen> {
     Visit visit,
   ) {
     final l10n = AppLocalizations.of(context);
-    showDialog(
+    showGlassDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(l10n.deleteVisit),
@@ -1122,7 +1123,7 @@ class _StreetDetailScreenState extends ConsumerState<StreetDetailScreen> {
     Address address,
   ) {
     final l10n = AppLocalizations.of(context);
-    showDialog(
+    showGlassDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(l10n.deleteNumber),

@@ -1,3 +1,5 @@
+import '../design/glass.dart';
+import '../design/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flex_color_picker/flex_color_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -63,7 +65,7 @@ class SettingsTab extends ConsumerWidget {
         title: Text(l10n.settings),
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(Gaps.md, Gaps.xs, Gaps.md, Gaps.tabBarClearance),
         children: [
           _SectionHeader(title: l10n.appearance),
           Card(
@@ -288,7 +290,7 @@ class SettingsTab extends ConsumerWidget {
   void _showRestoreConfirmDialog(
       BuildContext context, BackupNotifier notifier) {
     final l10n = AppLocalizations.of(context);
-    showDialog(
+    showGlassDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(l10n.restoreBackupTitle),
@@ -439,7 +441,7 @@ class _ThemeColorPicker extends ConsumerWidget {
 
   void _confirmDeleteColor(
       BuildContext context, Color color, CustomColorsNotifier notifier) {
-    showDialog(
+    showGlassDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Remover cor?'),
@@ -578,7 +580,7 @@ class _LanguageSelector extends ConsumerWidget {
 
   void _showLanguageDialog(BuildContext context, Locale? current,
       LanguageNotifier notifier, AppLocalizations l10n) {
-    showDialog(
+    showGlassDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(l10n.selectLanguage),

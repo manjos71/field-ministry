@@ -8,6 +8,8 @@ data class AndroidAutoCard(
     val navigationQuery: String,
     val daysSince: Int?,
     val stage: String?,
+    /** Caminho do asset Flutter do bonequinho (ex.: assets/icons/card_male_now.png). */
+    val avatar: String?,
 ) {
     /** Ex.: "49 dias · 2a visita" */
     val statusLine: String
@@ -33,6 +35,7 @@ object AndroidAutoCardMapper {
                 navigationQuery = map["navigationQuery"]?.toString() ?: subtitle,
                 daysSince = (map["daysSince"] as? Number)?.toInt(),
                 stage = map["stage"]?.toString(),
+                avatar = map["avatar"]?.toString(),
             )
         }
     }
