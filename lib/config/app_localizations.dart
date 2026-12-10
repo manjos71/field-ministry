@@ -2978,6 +2978,127 @@ class AppLocalizations {
       });
 
   /// Helper para tradução baseada no idioma
+  // ── Compartilhar casas do dia ──
+  String get shareDayTitle => _t({
+        AppLanguage.pt: 'Compartilhar casas do dia',
+        AppLanguage.en: "Share today's houses",
+        AppLanguage.es: 'Compartir casas del día',
+        AppLanguage.de: 'Häuser des Tages teilen',
+        AppLanguage.fr: 'Partager les maisons du jour',
+        AppLanguage.it: 'Condividi le case del giorno',
+        AppLanguage.ru: 'Поделиться домами за день',
+      });
+
+  String get importSharedTitle => _t({
+        AppLanguage.pt: 'Importar casas do companheiro',
+        AppLanguage.en: "Import partner's houses",
+        AppLanguage.es: 'Importar casas del compañero',
+        AppLanguage.de: 'Häuser vom Partner importieren',
+        AppLanguage.fr: 'Importer les maisons du partenaire',
+        AppLanguage.it: 'Importa case del compagno',
+        AppLanguage.ru: 'Импорт домов от напарника',
+      });
+
+  String get shareDayPrivacy => _t({
+        AppLanguage.pt: 'Vão apenas território, rua, número e resultado da visita. Casas de interessados, nomes, telefones e anotações nunca saem do aparelho.',
+        AppLanguage.en: "Only territory, street, number and visit result are sent. Interested people's houses, names, phone numbers and notes never leave the device.",
+        AppLanguage.es: 'Solo se envían territorio, calle, número y resultado. Las casas de interesados, nombres, teléfonos y notas nunca salen del dispositivo.',
+        AppLanguage.de: 'Gesendet werden nur Gebiet, Straße, Nummer und Ergebnis. Häuser von Interessierten, Namen, Telefonnummern und Notizen verlassen nie das Gerät.',
+        AppLanguage.fr: "Seuls le territoire, la rue, le numéro et le résultat sont envoyés. Les maisons des personnes intéressées, noms, téléphones et notes ne quittent jamais l'appareil.",
+        AppLanguage.it: 'Vengono inviati solo territorio, via, numero ed esito. Case degli interessati, nomi, telefoni e note non lasciano mai il dispositivo.',
+        AppLanguage.ru: 'Отправляются только территория, улица, номер и результат. Дома заинтересованных, имена, телефоны и заметки никогда не покидают устройство.',
+      });
+
+  String get shareDayEmpty => _t({
+        AppLanguage.pt: 'Nenhuma casa anotada neste dia',
+        AppLanguage.en: 'No houses recorded on this day',
+        AppLanguage.es: 'Ninguna casa anotada este día',
+        AppLanguage.de: 'Keine Häuser an diesem Tag',
+        AppLanguage.fr: 'Aucune maison notée ce jour',
+        AppLanguage.it: 'Nessuna casa annotata in questo giorno',
+        AppLanguage.ru: 'В этот день нет отмеченных домов',
+      });
+
+  String get shareAction => _t({
+        AppLanguage.pt: 'Compartilhar',
+        AppLanguage.en: 'Share',
+        AppLanguage.es: 'Compartir',
+        AppLanguage.de: 'Teilen',
+        AppLanguage.fr: 'Partager',
+        AppLanguage.it: 'Condividi',
+        AppLanguage.ru: 'Поделиться',
+      });
+
+  String get importAction => _t({
+        AppLanguage.pt: 'Importar',
+        AppLanguage.en: 'Import',
+        AppLanguage.es: 'Importar',
+        AppLanguage.de: 'Importieren',
+        AppLanguage.fr: 'Importer',
+        AppLanguage.it: 'Importa',
+        AppLanguage.ru: 'Импорт',
+      });
+
+  String get pasteMessage => _t({
+        AppLanguage.pt: 'Colar mensagem',
+        AppLanguage.en: 'Paste message',
+        AppLanguage.es: 'Pegar mensaje',
+        AppLanguage.de: 'Nachricht einfügen',
+        AppLanguage.fr: 'Coller le message',
+        AppLanguage.it: 'Incolla messaggio',
+        AppLanguage.ru: 'Вставить сообщение',
+      });
+
+  String get importHint => _t({
+        AppLanguage.pt: 'Copie a mensagem que o companheiro enviou e toque em Colar mensagem.',
+        AppLanguage.en: 'Copy the message your partner sent and tap Paste message.',
+        AppLanguage.es: 'Copia el mensaje que envió tu compañero y toca Pegar mensaje.',
+        AppLanguage.de: 'Kopiere die Nachricht deines Partners und tippe auf Nachricht einfügen.',
+        AppLanguage.fr: 'Copiez le message envoyé par votre partenaire et touchez Coller le message.',
+        AppLanguage.it: 'Copia il messaggio inviato dal compagno e tocca Incolla messaggio.',
+        AppLanguage.ru: 'Скопируйте сообщение напарника и нажмите «Вставить сообщение».',
+      });
+
+  String get importInvalid => _t({
+        AppLanguage.pt: 'Não encontrei casas compartilhadas nessa mensagem',
+        AppLanguage.en: 'No shared houses found in this message',
+        AppLanguage.es: 'No encontré casas compartidas en este mensaje',
+        AppLanguage.de: 'Keine geteilten Häuser in dieser Nachricht gefunden',
+        AppLanguage.fr: 'Aucune maison partagée trouvée dans ce message',
+        AppLanguage.it: 'Nessuna casa condivisa trovata in questo messaggio',
+        AppLanguage.ru: 'В сообщении нет общих домов',
+      });
+
+  String housesCount(int n) => _t({
+        AppLanguage.pt: '$n casas',
+        AppLanguage.en: '$n houses',
+        AppLanguage.es: '$n casas',
+        AppLanguage.de: '$n Häuser',
+        AppLanguage.fr: '$n maisons',
+        AppLanguage.it: '$n case',
+        AppLanguage.ru: 'Домов: $n',
+      });
+
+  String importDone(int added, int skipped) => _t({
+        AppLanguage.pt: '$added casas importadas' + (skipped > 0 ? ' · $skipped já existiam' : ''),
+        AppLanguage.en: '$added houses imported' + (skipped > 0 ? ' · $skipped already existed' : ''),
+        AppLanguage.es: '$added casas importadas' + (skipped > 0 ? ' · $skipped ya existían' : ''),
+        AppLanguage.de: '$added Häuser importiert' + (skipped > 0 ? ' · $skipped schon vorhanden' : ''),
+        AppLanguage.fr: '$added maisons importées' + (skipped > 0 ? ' · $skipped existaient déjà' : ''),
+        AppLanguage.it: '$added case importate' + (skipped > 0 ? ' · $skipped già presenti' : ''),
+        AppLanguage.ru: 'Импортировано домов: $added' + (skipped > 0 ? ' · уже были: $skipped' : ''),
+      });
+
+  String shareDayMessage(String date, int n) => _t({
+        AppLanguage.pt: 'Casas trabalhadas em $date ($n). Para importar no Field Ministry, copie esta mensagem e toque em Territórios › Importar.',
+        AppLanguage.en: 'Houses worked on $date ($n). To import in Field Ministry, copy this message and tap Territories › Import.',
+        AppLanguage.es: 'Casas trabajadas el $date ($n). Para importar en Field Ministry, copia este mensaje y toca Territorios › Importar.',
+        AppLanguage.de: 'Bearbeitete Häuser am $date ($n). Zum Importieren in Field Ministry diese Nachricht kopieren und Gebiete › Importieren tippen.',
+        AppLanguage.fr: 'Maisons visitées le $date ($n). Pour importer dans Field Ministry, copiez ce message et touchez Territoires › Importer.',
+        AppLanguage.it: 'Case lavorate il $date ($n). Per importare in Field Ministry, copia questo messaggio e tocca Territori › Importa.',
+        AppLanguage.ru: 'Дома, пройденные $date ($n). Чтобы импортировать в Field Ministry, скопируйте сообщение и нажмите Территории › Импорт.',
+      });
+
   String _t(Map<AppLanguage, String> translations) {
     return translations[_lang] ?? translations[AppLanguage.en]!;
   }

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/territory_provider.dart';
 import '../models/models.dart';
 import 'territory_detail_screen.dart';
+import 'day_share_sheets.dart';
 import '../config/app_localizations.dart';
 
 class TerritoryListScreen extends ConsumerStatefulWidget {
@@ -26,6 +27,31 @@ class _TerritoryListScreenState extends ConsumerState<TerritoryListScreen> {
       appBar: AppBar(
         title: Text(l10n.territories),
         actions: [
+          PopupMenuButton<int>(
+            icon: const Icon(Icons.group_outlined),
+            tooltip: l10n.shareDayTitle,
+            onSelected: (v) => v == 0
+                ? showShareDaySheet(context)
+                : showImportSharedSheet(context),
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                value: 0,
+                child: ListTile(
+                  leading: const Icon(Icons.ios_share_rounded),
+                  title: Text(l10n.shareDayTitle),
+                  contentPadding: EdgeInsets.zero,
+                ),
+              ),
+              PopupMenuItem(
+                value: 1,
+                child: ListTile(
+                  leading: const Icon(Icons.download_rounded),
+                  title: Text(l10n.importSharedTitle),
+                  contentPadding: EdgeInsets.zero,
+                ),
+              ),
+            ],
+          ),
           IconButton(
             icon: const Icon(Icons.add),
             onPressed: () => _showAddTerritoryDialog(context, ref),

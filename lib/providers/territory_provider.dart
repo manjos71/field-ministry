@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import '../models/models.dart';
 import '../services/database_service.dart';
+import '../services/day_share_service.dart';
 import 'service_timer_provider.dart';
 
 const _uuid = Uuid();
@@ -249,6 +250,19 @@ class TerritoriesNotifier extends StateNotifier<AsyncValue<List<Territory>>> {
       evenOnly: evenOnly,
     );
     await updateTerritory(territory);
+  }
+
+  /// Importa as casas compartilhadas por um companheiro.
+  Future<MergeResult> importSharedDay(SharedDay data) async {
+    final db = await _getDb();
+    final local = db.getAllTerritories();
+    final result = DayShareService.merge(local, data, newId: _uuid.v4);
+    for (final t in result.territories) {
+      t.updatedAt = DateTime.now();
+      await db.saveTerritory(t);
+    }
+    await _loadTerritories();
+    return result;
   }
 
   /// Adiciona uma visita a um endereço
